@@ -1,0 +1,15 @@
+{
+  "rules": {
+    ".read": true,
+    ".write": true,
+    "journals": {
+      ".indexOn": ["siswaId", "guru", "tempat", "tanggal"]
+    },
+    "attendance": {
+      ".indexOn": ["siswaId", "guru", "tempat", "tanggalIso"]
+    },
+    "users": {
+      ".indexOn": ["role", "guru", "tempat", "kelas"]
+    }
+  }
+}

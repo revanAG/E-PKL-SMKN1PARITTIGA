@@ -1,0 +1,1667 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-PKL SMKN 1 Parittiga - Modern LMS (2026/2027)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pustaka SheetJS untuk Ekspor & Import File Excel Asli (.xlsx) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="text-slate-700 antialiased min-h-screen flex flex-col">
+
+<!-- ======================================================================= -->
+<!-- HALAMAN LOGIN / DAFTAR                                                  -->
+<!-- ======================================================================= -->
+<section id="authSection" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-[#F4F5F9] via-violet-50/40 to-slate-100">
+  <div class="max-w-4xl w-full bg-white rounded-3xl shadow-xl border border-slate-200/80 overflow-hidden grid grid-cols-1 md:grid-cols-12">
+    
+    <!-- Panel Visual Kiri -->
+    <div class="md:col-span-5 bg-gradient-to-br from-violet-700 via-violet-600 to-indigo-700 text-white p-8 flex flex-col justify-between">
+      <div>
+        <div class="inline-flex items-center gap-2.5 bg-white/15 backdrop-blur-xs px-3.5 py-1.5 rounded-xl text-xs font-bold tracking-wide">
+          <i class="fa-solid fa-graduation-cap text-amber-300"></i> SMKN 1 PARITTIGA
+        </div>
+        <h1 class="text-2xl font-extrabold mt-6 leading-snug">Sistem Informasi & Monitoring E-PKL</h1>
+        <p class="text-xs text-violet-100 mt-2 leading-relaxed">
+          Platform Praktek Kerja Lapangan terpadu untuk Kelas XII (TKJ • TSM • DKV • TITL) Tahun Pelajaran 2026/2027.
+        </p>
+      </div>
+
+      <div class="pt-6 border-t border-white/15 flex items-center gap-2 text-[11px] text-violet-100 mt-8">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span>Terhubung ke database (Mode Eco-Bandwidth)</span>
+      </div>
+    </div>
+
+    <!-- Panel Form Kanan -->
+    <div class="md:col-span-7 p-6 md:p-8 flex flex-col justify-center">
+      <div class="mb-5">
+        <h2 class="text-xl font-extrabold text-slate-800">Portal Masuk E-PKL</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Masuk dengan akun Anda atau daftarkan akun baru</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-2xl mb-5">
+        <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-xl font-bold text-xs transition nav-item-active">Masuk Akun</button>
+        <button id="tabRegBtn" onclick="switchAuthTab('register')" class="py-2 rounded-xl font-semibold text-xs transition text-slate-600 hover:text-slate-900">Daftar Akun Baru</button>
+      </div>
+
+      <!-- FORM LOGIN -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Peran Pengguna</label>
+          <select id="loginRole" onchange="updateLoginHint()" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50/70 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+            <option value="siswa">Siswa PKL (Login pakai NISN)</option>
+            <option value="guru">Guru Pembimbing</option>
+            <option value="dudika">Pembimbing Dunia Kerja (DUDIKA)</option>
+            <option value="admin">Admin Sekolah / Pokja PKL</option>
+          </select>
+        </div>
+        <div>
+          <label id="loginIdLabel" class="block text-xs font-bold text-slate-600 mb-1.5">NISN Siswa</label>
+          <input id="loginId" type="text" required placeholder="Contoh: 0091444386" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <p id="loginHintText" class="text-[11px] text-slate-400 mt-1.5">Gunakan NISN terdaftar Anda. PIN standar awal: 1234</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Kata Sandi / PIN</label>
+          <input id="loginPin" type="password" required placeholder="Masukkan PIN (Default: 1234)" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </div>
+        <button type="submit" id="btnLoginSubmit" class="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-3 rounded-xl text-sm shadow-md shadow-violet-200 transition">
+          Masuk ke Dashboard LMS →
+        </button>
+      </form>
+
+      <!-- FORM REGISTER -->
+      <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-3 hidden">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Daftar Sebagai</label>
+          <select id="regRole" onchange="toggleRegFields()" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-violet-500">
+            <option value="siswa">Siswa PKL</option>
+            <option value="guru">Guru Pembimbing</option>
+            <option value="dudika">Pembimbing Dunia Kerja (DUDIKA)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap & Gelar</label>
+          <input id="regName" type="text" required placeholder="Nama lengkap sesuai data sekolah" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">NISN / ID Pengguna Unik (Untuk Login)</label>
+          <input id="regId" type="text" required placeholder="Contoh: 0091444386 atau id_dudika" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </div>
+        <div id="siswaExtraFields" class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Kelas</label>
+              <select id="regKelas" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-violet-500"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Tempat PKL</label>
+              <input id="regTempatSelect" type="text" list="regTempatDatalist" autocomplete="off" placeholder="Ketik atau pilih tempat PKL..." class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-violet-500" />
+              <datalist id="regTempatDatalist"></datalist>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Guru Pembimbing</label>
+            <select id="regGuruSelect" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs bg-slate-50 focus:outline-none focus:ring-2 focus:ring-violet-500"></select>
+          </div>
+        </div>
+        <div id="dudikaExtraFields" class="hidden space-y-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Instansi / Tempat PKL</label>
+            <input id="regInstansiInput" type="text" placeholder="Contoh: STUDIO KREATIF / BENGKEL MAJU" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">Nama Pimpinan DUDIKA (Opsional)</label>
+            <input id="regPimpinanInput" type="text" placeholder="Contoh: Bpk. Ahmad Fauzi, S.T." class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Buat PIN / Kata Sandi</label>
+          <input id="regPin" type="password" required minlength="4" placeholder="Minimal 4 karakter" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition">
+          ✓ Simpan & Buat Akun
+        </button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================= -->
+<!-- WORKSPACE UTAMA LMS 2-KOLOM (SIDEBAR KIRI + KONTEN UTAMA KANAN)         -->
+<!-- ======================================================================= -->
+<div id="lmsWorkspace" class="hidden h-screen overflow-hidden flex flex-col md:flex-row">
+
+  <!-- 1. SIDEBAR KIRI -->
+  <aside id="lmsSidebar" class="w-full md:w-64 bg-white border-b md:border-b-0 md:border-r border-slate-200/80 flex flex-col justify-between shrink-0 z-30 no-print overflow-y-auto">
+    <div>
+      <div class="h-16 px-5 flex items-center justify-between border-b border-slate-100">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-violet-600 text-white flex items-center justify-center font-extrabold shadow-sm shadow-violet-200">
+            <i class="fa-solid fa-graduation-cap text-sm"></i>
+          </div>
+          <div>
+            <span class="font-extrabold text-slate-800 tracking-tight text-sm block leading-none">E-PKL LMS<span class="text-violet-600">.</span></span>
+            <span class="text-[10px] font-semibold text-slate-400">SMKN 1 PARITTIGA</span>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="md:hidden text-slate-500 hover:text-slate-800 p-1.5 rounded-lg">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+
+      <div id="sidebarCollapsible" class="hidden md:block">
+        <div class="p-5 flex flex-col items-center text-center border-b border-slate-100">
+          <div class="relative">
+            <div id="sidebarAvatarCircle" class="w-20 h-20 rounded-full bg-gradient-to-br from-violet-600 to-indigo-600 text-white flex items-center justify-center text-2xl font-extrabold ring-4 ring-violet-50 shadow-sm">
+              U
+            </div>
+            <span class="absolute bottom-1 right-1 w-3.5 h-3.5 bg-emerald-500 border-2 border-white rounded-full" title="Online"></span>
+          </div>
+          <h3 id="sidebarUserName" class="mt-3 font-bold text-slate-800 text-sm line-clamp-1">Memuat...</h3>
+          <p id="sidebarUserRole" class="text-xs text-slate-400 mt-0.5">-</p>
+          <span class="mt-2 inline-flex items-center gap-1.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70 px-2.5 py-0.5 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Eco-Bandwidth • 25/Hal
+          </span>
+        </div>
+
+        <div class="px-3 py-4">
+          <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">Main Menu</p>
+          <nav id="sidebarMainMenu" class="space-y-1"></nav>
+
+          <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-6 mb-2">Akun & Ekspor</p>
+          <nav class="space-y-1">
+            <button onclick="openProfileModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl nav-item-idle transition text-left">
+              <i class="fa-solid fa-gear w-4 text-center"></i> Edit Profil & PIN
+            </button>
+            <button onclick="window.print()" class="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl nav-item-idle transition text-left">
+              <i class="fa-solid fa-print w-4 text-center"></i> Cetak Halaman
+            </button>
+            <button onclick="logout()" class="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl text-rose-600 hover:bg-rose-50 transition text-left">
+              <i class="fa-solid fa-right-from-bracket w-4 text-center"></i> Keluar Sistem
+            </button>
+          </nav>
+        </div>
+      </div>
+    </div>
+
+    <div class="hidden md:block p-3.5 m-3 bg-violet-50/80 rounded-2xl border border-violet-100">
+      <div class="flex items-center gap-2 text-violet-700 font-bold text-[11px]">
+        <i class="fa-regular fa-clock"></i> Jadwal Presensi PKL
+      </div>
+      <p class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+        Masuk mulai <strong>06.00 WIB</strong>. Pulang maks <strong>21.00 WIB</strong> (lewat 21.00 tercatat <span class="text-rose-600 font-bold">Telat</span>).
+      </p>
+    </div>
+  </aside>
+
+  <!-- 2. KONTEN UTAMA KANAN -->
+  <main class="flex-1 flex flex-col min-w-0 bg-[#F8F9FC] overflow-y-auto">
+    <header class="h-16 bg-white/95 border-b border-slate-200/70 px-6 flex items-center justify-between gap-4 shrink-0 sticky top-0 z-20 no-print">
+      <div class="flex items-center gap-3 min-w-0">
+        <h2 id="topBarTitle" class="text-lg md:text-xl font-extrabold text-slate-800 truncate">Dashboard</h2>
+        <span id="liveHeaderClock" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200/60">
+          Memuat jam...
+        </span>
+      </div>
+      <div id="topBarQuickActions" class="flex items-center gap-2 shrink-0"></div>
+    </header>
+
+    <div class="p-5 md:p-6 space-y-6 flex-1">
+      <!-- VIEW 1: ADMIN SEKOLAH / POKJA PKL -->
+      <section id="dashboardAdmin" class="hidden space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-400">Total Siswa PKL</p>
+              <p id="statTotalSiswa" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+              <p id="statOnlineSiswa" class="text-[11px] text-emerald-600 font-semibold mt-0.5">0 Online</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg"><i class="fa-solid fa-user-graduate"></i></div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-400">Guru Pembimbing</p>
+              <p id="statTotalGuru" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+              <p id="statOnlineGuru" class="text-[11px] text-emerald-600 font-semibold mt-0.5">0 Online</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-chalkboard-user"></i></div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-400">Instansi / DUDIKA</p>
+              <p id="statTotalDudika" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+              <p id="statOnlineDudika" class="text-[11px] text-emerald-600 font-semibold mt-0.5">0 Online</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg"><i class="fa-solid fa-building"></i></div>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs flex items-center justify-between">
+            <div>
+              <p class="text-xs font-semibold text-slate-400">Laporan & Logbook</p>
+              <p id="statTotalReports" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+              <p id="statTotalJurnal" class="text-[11px] text-slate-500 font-medium mt-0.5">0 Logbook</p>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg"><i class="fa-solid fa-file-pdf"></i></div>
+          </div>
+        </div>
+
+        <!-- TAB 1 ADMIN: REKAP SISWA -->
+        <div id="adminTabRekap" class="bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">Rekapitulasi Siswa, Nilai & Kehadiran PKL</h3>
+              <p class="text-xs text-slate-400">Menampilkan 25 siswa per halaman (Mode Hemat Bandwidth aktif)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="relative">
+                <input id="adminSearchInput" oninput="debouncedSearch('admin_rekap')" type="text" placeholder="Cari siswa, tempat, guru..." class="w-56 pl-4 pr-9 py-2 text-xs bg-slate-100/80 border border-transparent focus:bg-white focus:border-violet-400 rounded-full outline-none transition" />
+                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute right-3.5 top-2.5"></i>
+              </div>
+              <select id="adminRekapKelasFilter" onchange="resetPageState('admin_rekap'); renderAdminTable()" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-full text-slate-600 outline-none cursor-pointer">
+                <option value="all">Semua Kelas</option>
+              </select>
+              <select id="adminRekapSort" onchange="resetPageState('admin_rekap'); renderAdminTable()" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-full text-slate-600 outline-none cursor-pointer">
+                <option value="name_asc">Nama (A - Z)</option>
+                <option value="name_desc">Nama (Z - A)</option>
+                <option value="kelas_asc">Kelas</option>
+                <option value="tempat_asc">Tempat PKL (A - Z)</option>
+                <option value="guru_asc">Guru (A - Z)</option>
+                <option value="hadir_desc">Kehadiran Terbanyak</option>
+                <option value="nilai_desc">Nilai Tertinggi</option>
+                <option value="online_desc">Online Dahulu</option>
+              </select>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50/60">
+                  <th class="py-3.5 pl-5 pr-2">Nama Siswa</th>
+                  <th class="py-3.5 px-3">Kelas</th>
+                  <th class="py-3.5 px-3">Tempat PKL & Pembimbing</th>
+                  <th class="py-3.5 px-3">Kehadiran</th>
+                  <th class="py-3.5 px-3 text-center">Jurnal OK</th>
+                  <th class="py-3.5 px-3 text-center">Laporan</th>
+                  <th class="py-3.5 px-3 text-center">DUDIKA</th>
+                  <th class="py-3.5 px-3 text-center">Guru</th>
+                  <th class="py-3.5 px-3 text-center">Nilai Akhir</th>
+                  <th class="py-3.5 pr-5 pl-2 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminRekapTable" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+          <div id="adminRekapPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+        </div>
+
+        <!-- TAB 2 ADMIN: REKAP ABSEN -->
+        <div id="adminTabAbsen" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">Rekapitulasi Absensi & Keterangan Ketidakhadiran</h3>
+              <p class="text-xs text-slate-400">Masuk ≥ 06.00 WIB, Pulang ≤ 21.00 WIB, koordinat GPS, dan foto bukti (25 data/halaman).</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="adminAbsenKelasFilter" onchange="resetPageState('admin_absen'); renderAdminAbsenTab()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
+                <option value="all">Semua Kelas</option>
+              </select>
+              <select id="adminAbsenSort" onchange="resetPageState('admin_absen'); renderAdminAbsenTab()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold text-slate-600">
+                <option value="date_desc">Terbaru</option>
+                <option value="date_asc">Terlama</option>
+                <option value="name_asc">Nama (A - Z)</option>
+                <option value="name_desc">Nama (Z - A)</option>
+                <option value="kelas_asc">Kelas</option>
+                <option value="tempat_asc">Tempat PKL (A - Z)</option>
+                <option value="tipe_asc">Jenis Presensi</option>
+              </select>
+              <input id="adminAbsenSearch" oninput="debouncedSearch('admin_absen')" type="text" placeholder="Cari siswa / tempat PKL..." class="border border-slate-200 rounded-full px-4 py-2 text-xs w-48 bg-slate-50" />
+              <button type="button" id="btnLoadFullAbsenAdmin" onclick="loadFullAdminHistory()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-full">📥 Semua Riwayat</button>
+              <button onclick="exportRekapAbsensiXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full">⬇ Export .XLSX</button>
+            </div>
+          </div>
+          <div class="px-5 py-3.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-end gap-2.5 no-print">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Periode Rekap</label>
+              <select id="adminAbsenPeriodMode" onchange="onAbsenPeriodModeChange('admin'); resetPageState('admin_absen'); renderAdminAbsenTab()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white font-semibold text-slate-700">
+                <option value="all">Semua Tanggal</option>
+                <option value="harian">Harian (Per Tanggal)</option>
+                <option value="mingguan">Mingguan (Per Minggu)</option>
+                <option value="bulanan">Bulanan (Per Bulan)</option>
+                <option value="kustom">Rentang Tanggal</option>
+              </select>
+            </div>
+            <div id="adminAbsenWrapHarian" class="hidden">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Tanggal</label>
+              <input id="adminAbsenDateDay" type="date" onchange="resetPageState('admin_absen'); renderAdminAbsenTab()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+            </div>
+            <div id="adminAbsenWrapMingguan" class="hidden">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Minggu</label>
+              <input id="adminAbsenDateWeek" type="week" onchange="resetPageState('admin_absen'); renderAdminAbsenTab()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+            </div>
+            <div id="adminAbsenWrapBulanan" class="hidden">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Bulan</label>
+              <input id="adminAbsenDateMonth" type="month" onchange="resetPageState('admin_absen'); renderAdminAbsenTab()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+            </div>
+            <div id="adminAbsenWrapKustom" class="hidden flex flex-wrap items-end gap-2">
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Dari Tanggal</label>
+                <input id="adminAbsenDateStart" type="date" onchange="resetPageState('admin_absen'); renderAdminAbsenTab()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Sampai Tanggal</label>
+                <input id="adminAbsenDateEnd" type="date" onchange="resetPageState('admin_absen'); renderAdminAbsenTab()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+              </div>
+            </div>
+            <div class="ml-auto flex items-center gap-2">
+              <span id="adminAbsenPeriodInfo" class="text-[11px] font-semibold text-violet-700 bg-violet-50 border border-violet-200/80 px-3 py-1.5 rounded-xl">Periode: Semua Data</span>
+              <button type="button" onclick="resetAbsenDateFilter('admin'); resetPageState('admin_absen'); renderAdminAbsenTab()" class="border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold px-3 py-1.5 rounded-xl transition">↺ Reset</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-100">
+                  <th class="p-3.5 pl-5">Nama Siswa & Kelas</th>
+                  <th class="p-3.5">Tempat PKL & Guru</th>
+                  <th class="p-3.5">Presensi & Status Jam</th>
+                  <th class="p-3.5">Tanggal & Waktu</th>
+                  <th class="p-3.5">Koordinat / Keterangan</th>
+                  <th class="p-3.5 pr-5 text-center">Foto Bukti</th>
+                </tr>
+              </thead>
+              <tbody id="adminAbsenTabTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="adminAbsenPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+        </div>
+
+        <!-- TAB 3 ADMIN: REKAP JURNAL -->
+        <div id="adminTabJurnal" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">Rekapitulasi Jurnal Kegiatan Seluruh Siswa</h3>
+              <p class="text-xs text-slate-400">Kelola, edit, atau hapus logbook harian siswa beserta paraf DUDIKA & validasi Guru.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="adminJurnalKelasFilter" onchange="resetPageState('admin_jurnal'); renderAdminJurnalTab()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
+                <option value="all">Semua Kelas</option>
+              </select>
+              <select id="adminJurnalSort" onchange="resetPageState('admin_jurnal'); renderAdminJurnalTab()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold text-slate-600">
+                <option value="date_desc">Tanggal Terbaru</option>
+                <option value="date_asc">Tanggal Terlama</option>
+                <option value="name_asc">Nama Siswa (A - Z)</option>
+                <option value="name_desc">Nama Siswa (Z - A)</option>
+                <option value="kelas_asc">Kelas</option>
+                <option value="tempat_asc">Tempat PKL (A - Z)</option>
+                <option value="status_asc">Status Guru</option>
+              </select>
+              <input id="adminJurnalSearch" oninput="debouncedSearch('admin_jurnal')" type="text" placeholder="Cari siswa / kegiatan..." class="border border-slate-200 rounded-full px-4 py-2 text-xs w-48 bg-slate-50" />
+              <button type="button" id="btnLoadFullJurnalAdmin" onclick="loadFullAdminHistory()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2 rounded-full">📥 Semua Riwayat</button>
+              <button onclick="exportRekapJurnalXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full">⬇ Export .XLSX</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-100">
+                  <th class="p-3.5 pl-5">Tanggal</th>
+                  <th class="p-3.5">Siswa & Kelas</th>
+                  <th class="p-3.5">Tempat PKL</th>
+                  <th class="p-3.5">Uraian Kegiatan & Alat</th>
+                  <th class="p-3.5 text-center">Foto</th>
+                  <th class="p-3.5">DUDIKA</th>
+                  <th class="p-3.5">Guru</th>
+                  <th class="p-3.5 pr-5 text-center no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminJurnalTabTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="adminJurnalPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+        </div>
+
+        <!-- TAB 4 ADMIN: KELOLA PENGGUNA & EXCEL -->
+        <div id="adminTabUsers" class="hidden space-y-5">
+          <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-2xs space-y-4">
+            <div class="flex flex-wrap justify-between items-start gap-3">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-violet-700 bg-violet-50 px-3 py-1 rounded-full">Import & Ekspor Excel (.XLSX)</span>
+                <h3 class="font-bold text-base mt-1.5 text-slate-800">Upload Massal Guru Pembimbing & DUDIKA</h3>
+                <p class="text-xs text-slate-400">Unduh templat Excel, isi data, lalu unggah langsung ke database.</p>
+              </div>
+              <button type="button" onclick="exportRekapPenggunaXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition">
+                ⬇ Rekap Semua Pengguna (.XLSX)
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 space-y-3">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                  <div>
+                    <h4 class="font-bold text-xs text-emerald-950">1. Data Guru Pembimbing</h4>
+                    <p class="text-[11px] text-emerald-700">Kolom: <code class="bg-white px-1.5 py-0.5 rounded">id, name, phone, pin</code></p>
+                  </div>
+                  <button type="button" onclick="downloadTemplateGuruXLSX()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">⬇ Template Guru</button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="fileUploadGuruExcel" type="file" accept=".xlsx,.xls,.csv" class="flex-1 border border-emerald-300 bg-white rounded-xl px-2.5 py-1.5 text-xs" />
+                  <button type="button" onclick="handleUploadUsersExcel('guru')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap">⬆ Upload Guru</button>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-3">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                  <div>
+                    <h4 class="font-bold text-xs text-amber-950">2. Data Pembimbing DUDIKA</h4>
+                    <p class="text-[11px] text-amber-800">Kolom: <code class="bg-white px-1.5 py-0.5 rounded">id, name, tempat, pimpinan, jabatan, phone, pin</code></p>
+                  </div>
+                  <button type="button" onclick="downloadTemplateDudikaXLSX()" class="bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">⬇ Template DUDIKA</button>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="fileUploadDudikaExcel" type="file" accept=".xlsx,.xls,.csv" class="flex-1 border border-amber-300 bg-white rounded-xl px-2.5 py-1.5 text-xs" />
+                  <button type="button" onclick="handleUploadUsersExcel('dudika')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-4 py-2 rounded-xl whitespace-nowrap">⬆ Upload DUDIKA</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-2xs overflow-x-auto space-y-4">
+            <div class="flex flex-wrap justify-between items-center gap-2">
+              <div>
+                <h3 class="font-bold text-base text-slate-800">Manajemen Akun Pengguna</h3>
+                <p class="text-xs text-slate-400">Kelola PIN, edit identitas, atau hapus akun pengguna (25 data/halaman).</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <select id="adminFilterRole" onchange="resetPageState('admin_users'); renderAdminUsersTable()" class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs bg-white font-semibold">
+                  <option value="all">Semua Peran</option>
+                  <option value="siswa">Siswa PKL</option>
+                  <option value="guru">Guru Pembimbing</option>
+                  <option value="dudika">Pembimbing DUDIKA</option>
+                  <option value="admin">Admin Sekolah</option>
+                </select>
+                <select id="adminUsersSort" onchange="resetPageState('admin_users'); renderAdminUsersTable()" class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs bg-white font-semibold">
+                  <option value="role_name">Peran & Nama (A-Z)</option>
+                  <option value="name_asc">Nama (A-Z)</option>
+                  <option value="name_desc">Nama (Z-A)</option>
+                  <option value="id_asc">ID / NISN</option>
+                  <option value="tempat_asc">Tempat PKL</option>
+                  <option value="online_desc">Online Dahulu</option>
+                </select>
+                <input id="adminUserSearch" oninput="debouncedSearch('admin_users')" type="text" placeholder="Cari nama, ID..." class="border border-slate-200 rounded-full px-3.5 py-1.5 text-xs w-48 bg-slate-50" />
+              </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-rose-50/70 border border-rose-200 flex flex-wrap items-center justify-between gap-2">
+              <p class="text-xs font-bold text-rose-800">⚠ Penghapusan Massal Database:</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="deleteSelectedUsers()" id="btnDeleteSelected" class="hidden bg-rose-800 hover:bg-rose-900 text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">🗑 Hapus Terpilih (<span id="selectedCount">0</span>)</button>
+                <button onclick="bulkDeleteByCategory('siswa')" class="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl">Hapus Semua Siswa</button>
+                <button onclick="bulkDeleteByCategory('guru')" class="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl">Hapus Semua Guru</button>
+                <button onclick="bulkDeleteByCategory('dudika')" class="bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-semibold px-3 py-1.5 rounded-xl">Hapus Semua DUDIKA</button>
+                <button onclick="bulkDeleteByCategory('all')" class="bg-slate-900 hover:bg-black text-white text-[11px] font-bold px-3 py-1.5 rounded-xl">Reset Semua DB</button>
+              </div>
+            </div>
+
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-100">
+                  <th class="p-3 w-8 text-center"><input type="checkbox" id="selectAllUsersCheckbox" onchange="toggleSelectAllUsers(this.checked)" /></th>
+                  <th class="p-3">Status</th>
+                  <th class="p-3">Peran</th>
+                  <th class="p-3">ID / NISN</th>
+                  <th class="p-3">Nama Lengkap</th>
+                  <th class="p-3">Keterangan / Instansi</th>
+                  <th class="p-3">PIN</th>
+                  <th class="p-3 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="adminUsersTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+            <div id="adminUsersPagination" class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SISWA PKL -->
+      <section id="dashboardSiswa" class="hidden space-y-6">
+        <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-2xs flex flex-wrap justify-between items-center gap-4">
+          <div>
+            <p id="siswaInfo" class="text-xs font-medium text-slate-500"></p>
+            <div id="siswaPembimbingStatus" class="flex flex-wrap gap-2 mt-2.5 text-xs"></div>
+          </div>
+          <div class="flex flex-wrap gap-2 no-print">
+            <button onclick="openAbsenModal('Masuk')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition"><i class="fa-solid fa-camera mr-1"></i> Absen Masuk</button>
+            <button onclick="openAbsenModal('Pulang')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition"><i class="fa-solid fa-camera mr-1"></i> Absen Pulang</button>
+            <button onclick="openIzinSakitModal()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition"><i class="fa-solid fa-notes-medical mr-1"></i> Izin / Sakit</button>
+            <button onclick="openManualAbsenModal()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xs transition"><i class="fa-solid fa-clock-rotate-left mr-1"></i> Absen Susulan</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+            <p class="text-xs font-semibold text-slate-400">Nilai Dunia Kerja (DUDIKA - 60%)</p>
+            <p id="siswaNilaiDudika" class="text-2xl font-extrabold text-slate-800 mt-1">-</p>
+            <p id="siswaCatatanDudika" class="text-[11px] text-slate-500 italic mt-1 line-clamp-2"></p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+            <p class="text-xs font-semibold text-slate-400">Nilai Laporan Guru (40%)</p>
+            <p id="siswaNilaiGuru" class="text-2xl font-extrabold text-slate-800 mt-1">-</p>
+          </div>
+          <div class="bg-gradient-to-br from-violet-600 to-indigo-700 text-white p-4 rounded-2xl shadow-md shadow-violet-200">
+            <p class="text-xs text-violet-200 font-semibold">Nilai Akhir PKL</p>
+            <p id="siswaNilaiAkhir" class="text-2xl font-extrabold mt-1">-</p>
+          </div>
+        </div>
+
+        <div id="siswaTabUtama" class="space-y-6">
+          <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-2xs no-print">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+              <div>
+                <h3 class="font-bold text-base text-slate-800">Isi Logbook / Jurnal Kegiatan Harian</h3>
+                <p class="text-xs text-slate-400">Pilih tanggal kegiatan (mulai 1 Desember 2026) serta foto dokumentasi jika ada.</p>
+              </div>
+              <span class="text-[11px] font-bold bg-violet-50 text-violet-700 px-3 py-1 rounded-full">📅 Tanggal Dapat Dipilih</span>
+            </div>
+            <form onsubmit="submitJurnal(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Kegiatan</label>
+                <input id="jurnalTanggal" type="date" min="2026-12-01" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs font-semibold bg-slate-50" />
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Uraian Pekerjaan / Kompetensi</label>
+                <input id="jurnalKegiatan" type="text" required placeholder="Contoh: Instalasi jaringan LAN / Servis berkala / Desain poster" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Alat / Software (Opsional)</label>
+                <input id="jurnalAlat" type="text" placeholder="Contoh: Mikrotik, Kunci T, Illustrator" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Foto Dokumentasi (Opsional)</label>
+                <input id="jurnalPhotoInput" type="file" accept="image/*" onchange="handleJurnalPhotoChange(event)" class="w-full border border-slate-200 bg-slate-50 rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" id="btnSubmitJurnal" class="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition">+ Kirim Jurnal Harian</button>
+              </div>
+              <div id="jurnalPhotoPreviewBox" class="hidden md:col-span-3 p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <img id="jurnalPhotoPreview" src="" alt="Preview" class="w-14 h-14 rounded-xl object-cover border border-slate-300" />
+                  <div class="text-xs">
+                    <p class="font-bold text-slate-800">Foto Dokumentasi Siap Diunggah</p>
+                    <p class="text-slate-400">Otomatis dikompresi super ringan (~18 KB) agar hemat kuota.</p>
+                  </div>
+                </div>
+                <button type="button" onclick="clearJurnalPhoto()" class="text-xs font-bold text-rose-600 hover:underline px-3 py-1.5">✕ Hapus</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-2xs no-print">
+            <div class="flex flex-wrap justify-between items-start gap-2 mb-3">
+              <div>
+                <h3 class="font-bold text-base text-slate-800">Unggah File Laporan Akhir PKL (PDF)</h3>
+                <p class="text-xs text-slate-400">Maksimal 3 MB. Dapat diunduh dan dinilai oleh Guru & DUDIKA.</p>
+              </div>
+              <div id="siswaReportStatusBadge"></div>
+            </div>
+            <form onsubmit="handleUploadReportPDF(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Judul Laporan PKL</label>
+                <input id="reportTitleInput" type="text" required placeholder="Contoh: Laporan PKL di..." class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">File PDF (*.pdf)</label>
+                <input id="reportPdfFile" type="file" accept="application/pdf,.pdf" required class="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-slate-50" />
+              </div>
+              <div>
+                <button id="btnUploadPdf" type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs transition">⬆ Unggah Laporan PDF</button>
+              </div>
+            </form>
+            <div id="siswaUploadedReportBox" class="hidden mt-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap justify-between items-center gap-3">
+              <div class="text-xs">
+                <p class="font-bold text-emerald-900" id="uploadedReportTitle"></p>
+                <p class="text-emerald-700" id="uploadedReportMeta"></p>
+              </div>
+              <button onclick="downloadStudentPDF(currentUser.id)" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">📄 Unduh PDF Saya</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="siswaTabAbsen" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">Riwayat Absensi Saya</h3>
+              <p class="text-xs text-slate-400">Masuk ≥ 06.00 WIB • Pulang ≤ 21.00 WIB (25 data/halaman)</p>
+            </div>
+            <button onclick="exportRekapAbsensiXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full no-print">⬇ Unduh Rekap (.XLSX)</button>
+          </div>
+          <div class="px-5 py-3.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-end gap-2.5 no-print">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Periode Rekap</label>
+              <select id="siswaAbsenPeriodMode" onchange="onAbsenPeriodModeChange('siswa'); resetPageState('siswa_absen'); renderSiswa()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white font-semibold text-slate-700">
+                <option value="all">Semua Tanggal</option>
+                <option value="harian">Harian (Per Tanggal)</option>
+                <option value="mingguan">Mingguan (Per Minggu)</option>
+                <option value="bulanan">Bulanan (Per Bulan)</option>
+                <option value="kustom">Rentang Tanggal</option>
+              </select>
+            </div>
+            <div id="siswaAbsenWrapHarian" class="hidden">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Tanggal</label>
+              <input id="siswaAbsenDateDay" type="date" onchange="resetPageState('siswa_absen'); renderSiswa()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+            </div>
+            <div id="siswaAbsenWrapMingguan" class="hidden">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Minggu</label>
+              <input id="siswaAbsenDateWeek" type="week" onchange="resetPageState('siswa_absen'); renderSiswa()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+            </div>
+            <div id="siswaAbsenWrapBulanan" class="hidden">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Bulan</label>
+              <input id="siswaAbsenDateMonth" type="month" onchange="resetPageState('siswa_absen'); renderSiswa()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+            </div>
+            <div id="siswaAbsenWrapKustom" class="hidden flex flex-wrap items-end gap-2">
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Dari Tanggal</label>
+                <input id="siswaAbsenDateStart" type="date" onchange="resetPageState('siswa_absen'); renderSiswa()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Sampai Tanggal</label>
+                <input id="siswaAbsenDateEnd" type="date" onchange="resetPageState('siswa_absen'); renderSiswa()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+              </div>
+            </div>
+            <div class="ml-auto flex items-center gap-2">
+              <span id="siswaAbsenPeriodInfo" class="text-[11px] font-semibold text-violet-700 bg-violet-50 border border-violet-200/80 px-3 py-1.5 rounded-xl">Periode: Semua Data</span>
+              <button type="button" onclick="resetAbsenDateFilter('siswa'); resetPageState('siswa_absen'); renderSiswa()" class="border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold px-3 py-1.5 rounded-xl transition">↺ Reset</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-100">
+                  <th class="p-3.5 pl-5">No</th>
+                  <th class="p-3.5">Jenis Presensi & Status</th>
+                  <th class="p-3.5">Tanggal & Waktu</th>
+                  <th class="p-3.5">Koordinat / Keterangan</th>
+                  <th class="p-3.5 pr-5 text-center">Foto Bukti</th>
+                </tr>
+              </thead>
+              <tbody id="siswaAbsensiTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="siswaAbsenPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+        </div>
+
+        <div id="siswaTabJurnal" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">Rekap Jurnal Kegiatan Saya</h3>
+              <p class="text-xs text-slate-400">Status paraf DUDIKA, validasi Guru, serta opsi Edit / Hapus jurnal (25 data/halaman).</p>
+            </div>
+            <button onclick="exportRekapJurnalXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full no-print">⬇ Unduh Jurnal (.XLSX)</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-100">
+                  <th class="p-3.5 pl-5">Tanggal</th>
+                  <th class="p-3.5">Kegiatan & Alat</th>
+                  <th class="p-3.5 text-center">Foto</th>
+                  <th class="p-3.5">Paraf DUDIKA</th>
+                  <th class="p-3.5">Validasi Guru</th>
+                  <th class="p-3.5">Catatan Guru</th>
+                  <th class="p-3.5 pr-5 text-center no-print">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="siswaJurnalTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="siswaJurnalPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: GURU PEMBIMBING -->
+      <section id="dashboardGuru" class="hidden space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+            <p class="text-xs font-semibold text-slate-400">Total Siswa Bimbingan</p>
+            <p id="guruStatTotalSiswa" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Siswa aktif PKL</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+            <p class="text-xs font-semibold text-slate-400">Siswa Online</p>
+            <p id="guruStatOnlineSiswa" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+            <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">Terhubung real-time</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+            <p class="text-xs font-semibold text-slate-400">Laporan PDF</p>
+            <p id="guruStatPdfCount" class="text-2xl font-extrabold text-violet-600 mt-1">0</p>
+            <p id="guruStatPdfSub" class="text-[11px] text-slate-400 mt-0.5">Dari 0 siswa</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+            <p class="text-xs font-semibold text-slate-400">Sudah Dinilai Guru</p>
+            <p id="guruStatGradedCount" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+            <p id="guruStatGradedSub" class="text-[11px] text-slate-400 mt-0.5">Dari 0 siswa</p>
+          </div>
+        </div>
+
+        <div id="guruTabUtama" class="space-y-6">
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <h3 class="font-bold text-base text-slate-800">Daftar Siswa Bimbingan (<span id="guruFilteredInfo">0</span>)</h3>
+                <p class="text-xs text-slate-400">Pantau kehadiran, laporan PDF, dan kelola nama Pimpinan DUDIKA (25 data/halaman)</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <div class="relative">
+                  <input id="guruSiswaSearch" oninput="debouncedSearch('guru_siswa')" type="text" placeholder="Search siswa..." class="w-52 pl-4 pr-8 py-2 text-xs bg-slate-100/80 border border-transparent focus:bg-white focus:border-violet-400 rounded-full outline-none" />
+                  <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute right-3 top-2.5"></i>
+                </div>
+                <select id="guruSiswaSort" onchange="resetPageState('guru_siswa'); renderGuruSiswaTable()" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-full text-slate-600 outline-none">
+                  <option value="name_asc">Nama (A - Z)</option>
+                  <option value="name_desc">Nama (Z - A)</option>
+                  <option value="kelas_asc">Kelas</option>
+                  <option value="tempat_asc">Tempat PKL</option>
+                  <option value="online_desc">Online Dahulu</option>
+                  <option value="nilai_guru_desc">Nilai Guru Tertinggi</option>
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-100">
+                    <th class="py-3.5 pl-5 pr-3">Nama Siswa</th>
+                    <th class="py-3.5 px-3">Kelas</th>
+                    <th class="py-3.5 px-3">Tempat PKL & Pimpinan</th>
+                    <th class="py-3.5 px-3">Kehadiran</th>
+                    <th class="py-3.5 px-3 text-center">Laporan PDF</th>
+                    <th class="py-3.5 px-3 text-center">DUDIKA</th>
+                    <th class="py-3.5 pr-5 px-3 text-center">Nilai Guru</th>
+                  </tr>
+                </thead>
+                <tbody id="guruSiswaListTable" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div id="guruSiswaPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+          </div>
+        </div>
+
+        <div id="guruTabPenilaian" class="hidden space-y-6">
+          <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-2xs">
+            <div class="mb-3">
+              <h3 class="font-bold text-base text-slate-800">Input Nilai Laporan & Bimbingan Guru</h3>
+              <p class="text-xs text-slate-400">Input atau perbarui nilai Laporan & Sidang PKL (skala 0–100, bobot 40%) untuk siswa bimbingan Anda.</p>
+            </div>
+            <form onsubmit="submitNilaiGuru(event)" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Siswa Bimbingan</label>
+                <select id="guruSelectSiswa" onchange="prefillGuruGradeForm()" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs bg-slate-50"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Nilai Laporan & Sidang (0 - 100)</label>
+                <input id="guruInputNilai" type="number" min="0" max="100" required placeholder="0-100" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-2.5 rounded-xl text-xs shadow-sm transition">✓ Simpan Nilai Guru</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <h3 class="font-bold text-base text-slate-800">Rekapitulasi Nilai Siswa Bimbingan</h3>
+                <p class="text-xs text-slate-400">Klik tombol Input / Edit pada baris siswa untuk mengisi atau memperbarui nilai (25 data/halaman).</p>
+              </div>
+              <input id="guruPenilaianSearch" oninput="debouncedSearch('guru_penilaian')" type="text" placeholder="Cari nama / kelas / tempat..." class="w-56 px-4 py-2 text-xs bg-slate-100/80 rounded-full outline-none" />
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-100">
+                    <th class="py-3.5 pl-5 pr-3">Nama Siswa</th>
+                    <th class="py-3.5 px-3">Kelas</th>
+                    <th class="py-3.5 px-3">Tempat PKL</th>
+                    <th class="py-3.5 px-3 text-center">Nilai DUDIKA (60%)</th>
+                    <th class="py-3.5 px-3 text-center">Nilai Guru (40%)</th>
+                    <th class="py-3.5 px-3 text-center">Nilai Akhir</th>
+                    <th class="py-3.5 pr-5 px-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="guruPenilaianTable" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div id="guruPenilaianPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+          </div>
+        </div>
+
+        <div id="guruTabAbsen" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">Rekap Absensi Siswa Bimbingan</h3>
+              <p class="text-xs text-slate-400">Koordinat GPS, keterangan sakit/izin, dan foto bukti (25 data/halaman).</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="guruFilterAbsenSiswa" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
+                <option value="all">Semua Siswa Bimbingan</option>
+              </select>
+              <select id="guruAbsenSort" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold text-slate-600">
+                <option value="date_desc">Terbaru</option>
+                <option value="date_asc">Terlama</option>
+                <option value="name_asc">Nama (A - Z)</option>
+                <option value="name_desc">Nama (Z - A)</option>
+                <option value="kelas_asc">Kelas</option>
+                <option value="tempat_asc">Tempat PKL (A - Z)</option>
+                <option value="tipe_asc">Jenis Presensi</option>
+              </select>
+              <input id="guruAbsenSearch" oninput="debouncedSearch('guru_absen')" type="text" placeholder="Cari siswa / tempat..." class="border border-slate-200 rounded-full px-3.5 py-2 text-xs w-44 bg-slate-50" />
+              <button onclick="exportRekapAbsensiXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full">⬇ Export .XLSX</button>
+            </div>
+          </div>
+          <div class="px-5 py-3.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-end gap-2.5 no-print">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Periode Rekap</label>
+              <select id="guruAbsenPeriodMode" onchange="onAbsenPeriodModeChange('guru'); resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white font-semibold text-slate-700">
+                <option value="all">Semua Tanggal</option>
+                <option value="harian">Harian (Per Tanggal)</option>
+                <option value="mingguan">Mingguan (Per Minggu)</option>
+                <option value="bulanan">Bulanan (Per Bulan)</option>
+                <option value="kustom">Rentang Tanggal</option>
+              </select>
+            </div>
+            <div id="guruAbsenWrapHarian" class="hidden">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Tanggal</label>
+              <input id="guruAbsenDateDay" type="date" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+            </div>
+            <div id="guruAbsenWrapMingguan" class="hidden">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Minggu</label>
+              <input id="guruAbsenDateWeek" type="week" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+            </div>
+            <div id="guruAbsenWrapBulanan" class="hidden">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Bulan</label>
+              <input id="guruAbsenDateMonth" type="month" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+            </div>
+            <div id="guruAbsenWrapKustom" class="hidden flex flex-wrap items-end gap-2">
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Dari Tanggal</label>
+                <input id="guruAbsenDateStart" type="date" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Sampai Tanggal</label>
+                <input id="guruAbsenDateEnd" type="date" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+              </div>
+            </div>
+            <div class="ml-auto flex items-center gap-2">
+              <span id="guruAbsenPeriodInfo" class="text-[11px] font-semibold text-violet-700 bg-violet-50 border border-violet-200/80 px-3 py-1.5 rounded-xl">Periode: Semua Data</span>
+              <button type="button" onclick="resetAbsenDateFilter('guru'); resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold px-3 py-1.5 rounded-xl transition">↺ Reset</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-100">
+                  <th class="p-3.5 pl-5">Nama Siswa & Kelas</th>
+                  <th class="p-3.5">Tempat PKL</th>
+                  <th class="p-3.5">Presensi & Status Jam</th>
+                  <th class="p-3.5">Tanggal & Waktu</th>
+                  <th class="p-3.5">Koordinat / Keterangan</th>
+                  <th class="p-3.5 pr-5 text-center">Foto Bukti</th>
+                </tr>
+              </thead>
+              <tbody id="guruAbsensiTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="guruAbsenPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+        </div>
+
+        <div id="guruTabJurnal" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">Verifikasi Jurnal Harian Siswa</h3>
+              <p class="text-xs text-slate-400">Setujui logbook kegiatan siswa secara satuan atau verifikasi sekaligus (25 data/halaman).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="guruFilterJurnalSiswa" onchange="resetPageState('guru_jurnal'); renderGuruJurnalTable()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
+                <option value="all">Semua Siswa Bimbingan</option>
+              </select>
+              <select id="guruJurnalSort" onchange="resetPageState('guru_jurnal'); renderGuruJurnalTable()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold text-slate-600">
+                <option value="date_desc">Tanggal Terbaru</option>
+                <option value="date_asc">Tanggal Terlama</option>
+                <option value="name_asc">Nama Siswa (A - Z)</option>
+                <option value="name_desc">Nama Siswa (Z - A)</option>
+                <option value="tempat_asc">Tempat PKL (A - Z)</option>
+                <option value="status_asc">Status Guru</option>
+              </select>
+              <input id="guruJurnalSearch" oninput="debouncedSearch('guru_jurnal')" type="text" placeholder="Cari siswa / kegiatan..." class="border border-slate-200 rounded-full px-3.5 py-2 text-xs w-44 bg-slate-50" />
+              <button id="btnVerifikasiSemuaGuru" onclick="verifikasiSemuaJurnalGuru()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-full shadow-2xs transition">✓ Setujui Semua Jurnal (<span id="guruPendingJurnalCount">0</span>)</button>
+              <button onclick="exportRekapJurnalXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full">⬇ Export .XLSX</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-100">
+                  <th class="p-3.5 pl-5">Siswa & Tempat</th>
+                  <th class="p-3.5">Tanggal</th>
+                  <th class="p-3.5">Uraian Kegiatan</th>
+                  <th class="p-3.5 text-center">Foto</th>
+                  <th class="p-3.5">DUDIKA</th>
+                  <th class="p-3.5">Guru</th>
+                  <th class="p-3.5 pr-5">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="guruJurnalTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="guruJurnalPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: PEMBIMBING DUDIKA -->
+      <section id="dashboardDudika" class="hidden space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+            <p class="text-xs font-semibold text-slate-400">Siswa di Instansi</p>
+            <p id="dudikaStatTotalSiswa" class="text-2xl font-extrabold text-slate-800 mt-1">0</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Siswa aktif PKL</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+            <p class="text-xs font-semibold text-slate-400">Siswa Online</p>
+            <p id="dudikaStatOnlineSiswa" class="text-2xl font-extrabold text-emerald-600 mt-1">0</p>
+            <p class="text-[11px] text-emerald-600 font-semibold mt-0.5">Terhubung real-time</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+            <p class="text-xs font-semibold text-slate-400">Laporan PDF</p>
+            <p id="dudikaStatPdfCount" class="text-2xl font-extrabold text-violet-600 mt-1">0</p>
+            <p id="dudikaStatPdfSub" class="text-[11px] text-slate-400 mt-0.5">Dari 0 siswa</p>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/70 shadow-2xs">
+            <p class="text-xs font-semibold text-slate-400">Sudah Dinilai DUDIKA</p>
+            <p id="dudikaStatGradedCount" class="text-2xl font-extrabold text-amber-600 mt-1">0</p>
+            <p id="dudikaStatGradedSub" class="text-[11px] text-slate-400 mt-0.5">Dari 0 siswa</p>
+          </div>
+        </div>
+
+        <div id="dudikaTabUtama" class="space-y-6">
+          <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-2xs">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+              <div>
+                <h3 class="font-bold text-base text-slate-800">Data Pimpinan DUDIKA & Pembimbing Lapangan</h3>
+                <p id="dudikaPimpinanBanner" class="text-xs text-amber-700 font-semibold mt-0.5"></p>
+              </div>
+            </div>
+            <form onsubmit="submitDataPimpinanDudika(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Nama Pimpinan DUDIKA</label>
+                <input id="dudikaInputPimpinan" type="text" required placeholder="Contoh: Bpk. Ahmad Fauzi, S.T." class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs bg-slate-50" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Nama Pembimbing Lapangan</label>
+                <input id="dudikaInputPembimbing" type="text" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">Jabatan Pembimbing</label>
+                <input id="dudikaInputJabatan" type="text" placeholder="Kepala Bengkel / HRD" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs" />
+              </div>
+              <div>
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl text-xs transition">✓ Simpan Data Pimpinan</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <h3 class="font-bold text-base text-slate-800">Daftar Siswa Bimbingan (<span id="dudikaFilteredInfo">0</span>)</h3>
+                <p class="text-xs text-slate-400">Monitoring kehadiran, laporan PDF, dan ringkasan nilai kompetensi (25 data/halaman)</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <input id="dudikaSiswaSearch" oninput="debouncedSearch('dudika_siswa')" type="text" placeholder="Search siswa..." class="w-48 px-4 py-2 text-xs bg-slate-100/80 rounded-full outline-none" />
+                <select id="dudikaSiswaSort" onchange="resetPageState('dudika_siswa'); renderDudikaSiswaTable()" class="px-3.5 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-full text-slate-600">
+                  <option value="name_asc">Nama (A - Z)</option>
+                  <option value="name_desc">Nama (Z - A)</option>
+                  <option value="kelas_asc">Kelas</option>
+                  <option value="guru_asc">Guru Pembimbing</option>
+                  <option value="online_desc">Online Dahulu</option>
+                  <option value="nilai_dudika_desc">Nilai DUDIKA Tertinggi</option>
+                </select>
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-100">
+                    <th class="py-3.5 pl-5 pr-3">Nama Siswa</th>
+                    <th class="py-3.5 px-3">Kelas</th>
+                    <th class="py-3.5 px-3">Guru Pembimbing</th>
+                    <th class="py-3.5 px-3">Kehadiran</th>
+                    <th class="py-3.5 px-3 text-center">Laporan PDF</th>
+                    <th class="py-3.5 pr-5 px-3 text-center">Nilai DUDIKA</th>
+                  </tr>
+                </thead>
+                <tbody id="dudikaSiswaListTable" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div id="dudikaSiswaPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+          </div>
+        </div>
+
+        <div id="dudikaTabPenilaian" class="hidden space-y-6">
+          <div class="bg-white p-5 rounded-3xl border border-slate-200/80 shadow-2xs">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+              <div>
+                <h3 class="font-bold text-base text-slate-800">Penilaian Kompetensi Kerja Nyata (DUDIKA)</h3>
+                <p class="text-xs text-slate-400">Input atau perbarui 4 komponen nilai (skala 0–100) serta catatan dari DUDIKA untuk siswa PKL di instansi Anda.</p>
+              </div>
+            </div>
+            <form onsubmit="submitNilaiDudika(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <div class="md:col-span-4">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Pilih Siswa PKL</label>
+                <select id="dudikaSelectSiswa" onchange="prefillDudikaGradeForm()" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs bg-slate-50 font-semibold"></select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">1. Menerapkan Softskill</label>
+                <input id="nSoftskill" type="number" min="0" max="100" required placeholder="0-100" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">2. Menerapkan POS dan K3LH</label>
+                <input id="nPosK3lh" type="number" min="0" max="100" required placeholder="0-100" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">3. Menerapkan Kompetensi Teknis</label>
+                <input id="nTeknis" type="number" min="0" max="100" required placeholder="0-100" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-600 mb-1">4. Memahami Alur Bisnis Duker</label>
+                <input id="nAlurBisnis" type="number" min="0" max="100" required placeholder="0-100" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs" />
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-xs font-bold text-slate-600 mb-1">Catatan dari DUDIKA untuk Siswa (Opsional)</label>
+                <input id="nCatatanDudika" type="text" placeholder="Contoh: Rajin, teliti dalam pekerjaan, memahami alur kerja perusahaan dengan baik..." class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-xs" />
+              </div>
+              <div class="flex items-end">
+                <button type="submit" class="w-full bg-violet-600 hover:bg-violet-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-sm">✓ Kirim Nilai</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <h3 class="font-bold text-base text-slate-800">Rekapitulasi Nilai Kompetensi Siswa PKL</h3>
+                <p class="text-xs text-slate-400">Klik tombol Input / Edit pada baris siswa untuk mengisi atau memperbarui 4 komponen nilai (25 data/halaman).</p>
+              </div>
+              <input id="dudikaPenilaianSearch" oninput="debouncedSearch('dudika_penilaian')" type="text" placeholder="Cari nama / kelas siswa..." class="w-52 px-4 py-2 text-xs bg-slate-100/80 rounded-full outline-none" />
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-100">
+                    <th class="py-3.5 pl-5 pr-3">Nama Siswa</th>
+                    <th class="py-3.5 px-3">Kelas</th>
+                    <th class="py-3.5 px-3 text-center">Menerapkan Softskill</th>
+                    <th class="py-3.5 px-3 text-center">POS & K3LH</th>
+                    <th class="py-3.5 px-3 text-center">Komp. Teknis</th>
+                    <th class="py-3.5 px-3 text-center">Alur Bisnis Duker</th>
+                    <th class="py-3.5 px-3 text-center">Rata-Rata DUDIKA</th>
+                    <th class="py-3.5 px-3">Catatan DUDIKA</th>
+                    <th class="py-3.5 pr-5 px-3 text-center">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="dudikaPenilaianTable" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div id="dudikaPenilaianPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+          </div>
+        </div>
+
+        <div id="dudikaTabAbsen" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">Rekap Absensi Siswa di Instansi</h3>
+              <p class="text-xs text-slate-400">Kehadiran harian serta surat keterangan sakit/izin siswa (25 data/halaman).</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="dudikaFilterAbsenSiswa" onchange="resetPageState('dudika_absen'); renderDudikaAbsensi()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
+                <option value="all">Semua Siswa Instansi</option>
+              </select>
+              <select id="dudikaAbsenSort" onchange="resetPageState('dudika_absen'); renderDudikaAbsensi()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold text-slate-600">
+                <option value="date_desc">Terbaru</option>
+                <option value="date_asc">Terlama</option>
+                <option value="name_asc">Nama (A - Z)</option>
+                <option value="name_desc">Nama (Z - A)</option>
+                <option value="kelas_asc">Kelas</option>
+                <option value="tipe_asc">Jenis Presensi</option>
+              </select>
+              <input id="dudikaAbsenSearch" oninput="debouncedSearch('dudika_absen')" type="text" placeholder="Cari siswa / kelas..." class="border border-slate-200 rounded-full px-3.5 py-2 text-xs w-44 bg-slate-50" />
+              <button onclick="exportRekapAbsensiXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full">⬇ Export .XLSX</button>
+            </div>
+          </div>
+          <div class="px-5 py-3.5 bg-slate-50/70 border-b border-slate-100 flex flex-wrap items-end gap-2.5 no-print">
+            <div>
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Periode Rekap</label>
+              <select id="dudikaAbsenPeriodMode" onchange="onAbsenPeriodModeChange('dudika'); resetPageState('dudika_absen'); renderDudikaAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white font-semibold text-slate-700">
+                <option value="all">Semua Tanggal</option>
+                <option value="harian">Harian (Per Tanggal)</option>
+                <option value="mingguan">Mingguan (Per Minggu)</option>
+                <option value="bulanan">Bulanan (Per Bulan)</option>
+                <option value="kustom">Rentang Tanggal</option>
+              </select>
+            </div>
+            <div id="dudikaAbsenWrapHarian" class="hidden">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Tanggal</label>
+              <input id="dudikaAbsenDateDay" type="date" onchange="resetPageState('dudika_absen'); renderDudikaAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+            </div>
+            <div id="dudikaAbsenWrapMingguan" class="hidden">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Minggu</label>
+              <input id="dudikaAbsenDateWeek" type="week" onchange="resetPageState('dudika_absen'); renderDudikaAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+            </div>
+            <div id="dudikaAbsenWrapBulanan" class="hidden">
+              <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Bulan</label>
+              <input id="dudikaAbsenDateMonth" type="month" onchange="resetPageState('dudika_absen'); renderDudikaAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+            </div>
+            <div id="dudikaAbsenWrapKustom" class="hidden flex flex-wrap items-end gap-2">
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Dari Tanggal</label>
+                <input id="dudikaAbsenDateStart" type="date" onchange="resetPageState('dudika_absen'); renderDudikaAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Sampai Tanggal</label>
+                <input id="dudikaAbsenDateEnd" type="date" onchange="resetPageState('dudika_absen'); renderDudikaAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+              </div>
+            </div>
+            <div class="ml-auto flex items-center gap-2">
+              <span id="dudikaAbsenPeriodInfo" class="text-[11px] font-semibold text-violet-700 bg-violet-50 border border-violet-200/80 px-3 py-1.5 rounded-xl">Periode: Semua Data</span>
+              <button type="button" onclick="resetAbsenDateFilter('dudika'); resetPageState('dudika_absen'); renderDudikaAbsensi()" class="border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold px-3 py-1.5 rounded-xl transition">↺ Reset</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-100">
+                  <th class="p-3.5 pl-5">Nama Siswa & Kelas</th>
+                  <th class="p-3.5">Presensi & Status Jam</th>
+                  <th class="p-3.5">Tanggal & Waktu</th>
+                  <th class="p-3.5">Koordinat / Keterangan</th>
+                  <th class="p-3.5 pr-5 text-center">Foto Bukti</th>
+                </tr>
+              </thead>
+              <tbody id="dudikaAbsensiTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="dudikaAbsenPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+        </div>
+
+        <div id="dudikaTabJurnal" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
+          <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h3 class="font-bold text-base text-slate-800">Rekap & Paraf Logbook Harian</h3>
+              <p class="text-xs text-slate-400">Berikan paraf persetujuan kegiatan harian siswa secara satuan atau sekaligus (25 data/halaman).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="dudikaFilterJurnalSiswa" onchange="resetPageState('dudika_jurnal'); renderDudikaJurnalTab()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold">
+                <option value="all">Semua Siswa Instansi</option>
+              </select>
+              <select id="dudikaJurnalSort" onchange="resetPageState('dudika_jurnal'); renderDudikaJurnalTab()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold text-slate-600">
+                <option value="date_desc">Tanggal Terbaru</option>
+                <option value="date_asc">Tanggal Terlama</option>
+                <option value="name_asc">Nama Siswa (A - Z)</option>
+                <option value="name_desc">Nama Siswa (Z - A)</option>
+                <option value="kelas_asc">Kelas</option>
+                <option value="paraf_asc">Status Paraf</option>
+              </select>
+              <input id="dudikaJurnalSearch" oninput="debouncedSearch('dudika_jurnal')" type="text" placeholder="Cari siswa / kegiatan..." class="border border-slate-200 rounded-full px-3.5 py-2 text-xs w-44 bg-slate-50" />
+              <button id="btnParafSemuaDudika" onclick="parafSemuaJurnalDudika()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-full shadow-2xs transition">✓ Paraf Semua Jurnal (<span id="dudikaPendingJurnalCount">0</span>)</button>
+              <button onclick="exportRekapJurnalXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full">⬇ Export .XLSX</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-400 uppercase text-[11px] font-bold border-b border-slate-100">
+                  <th class="p-3.5 pl-5">Nama Siswa</th>
+                  <th class="p-3.5">Kelas</th>
+                  <th class="p-3.5">Tanggal</th>
+                  <th class="p-3.5">Pekerjaan & Alat</th>
+                  <th class="p-3.5 text-center">Foto</th>
+                  <th class="p-3.5 pr-5">Paraf DUDIKA</th>
+                </tr>
+              </thead>
+              <tbody id="dudikaJurnalTable" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="dudikaJurnalPagination" class="p-4 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<!-- ======================================================================= -->
+<!-- SEMUA MODAL INTERAKTIF                                                  -->
+<!-- ======================================================================= -->
+<!-- MODAL EDIT JURNAL -->
+<div id="editJurnalModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[65] flex items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[92vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+      <div>
+        <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800">Edit Logbook</span>
+        <h3 class="font-extrabold text-base text-slate-900 mt-1">Perbarui Data Jurnal Kegiatan</h3>
+      </div>
+      <button type="button" onclick="closeEditJurnalModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+    </div>
+    <form onsubmit="submitEditJurnal(event)" class="space-y-3.5">
+      <input id="editJurnalId" type="hidden" />
+      <div id="editJurnalSiswaInfoBox" class="hidden p-3 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600"></div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kegiatan</label>
+        <input id="editJurnalTanggal" type="date" min="2026-12-01" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs font-semibold bg-slate-50" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Uraian Pekerjaan / Kompetensi</label>
+        <textarea id="editJurnalKegiatan" rows="3" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs focus:outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Alat / Software (Opsional)</label>
+        <input id="editJurnalAlat" type="text" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs" />
+      </div>
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+        <span class="text-[11px] font-bold uppercase tracking-wide text-slate-600 block">Foto Dokumentasi (Opsional)</span>
+        <div id="editJurnalCurrentPhotoBox" class="hidden flex items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-slate-200">
+          <div class="flex items-center gap-3">
+            <img id="editJurnalPhotoPreview" src="" alt="Foto Jurnal" class="w-14 h-14 rounded-xl object-cover border border-slate-300" />
+            <span class="text-xs font-medium text-slate-600">Foto terlampir saat ini</span>
+          </div>
+          <button type="button" onclick="removeEditJurnalPhoto()" class="text-xs font-bold text-rose-600 hover:underline px-2 py-1">✕ Hapus Foto</button>
+        </div>
+        <input id="editJurnalPhotoInput" type="file" accept="image/*" onchange="handleEditJurnalPhotoChange(event)" class="w-full border border-slate-300 bg-white rounded-xl px-3 py-2 text-xs" />
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" onclick="closeEditJurnalModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-sm">Batal</button>
+        <button type="submit" id="btnSaveEditJurnal" class="flex-1 bg-violet-600 hover:bg-violet-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md">✓ Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL ABSENSI REAL-TIME -->
+<div id="absenModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[60] flex items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[94vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+      <div>
+        <span id="absenModalBadge" class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full"></span>
+        <h3 id="absenModalTitle" class="font-extrabold text-base text-slate-900 mt-1">Konfirmasi Kehadiran PKL</h3>
+      </div>
+      <button type="button" onclick="closeAbsenModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+    </div>
+    <div id="absenScheduleRuleBanner" class="p-3 rounded-2xl text-xs leading-snug border"></div>
+    <form onsubmit="submitAbsenWithProof(event)" class="space-y-3.5">
+      <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+        <div class="flex justify-between items-center">
+          <span class="text-[11px] font-bold uppercase tracking-wide text-slate-500">1. Tanggal & Waktu Saat Ini</span>
+          <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Otomatis</span>
+        </div>
+        <p id="absenLiveDate" class="text-sm font-bold text-slate-900"></p>
+        <p id="absenLiveTime" class="text-lg font-extrabold text-violet-700 font-mono tracking-tight"></p>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-violet-50/60 border border-violet-200 space-y-2">
+        <div class="flex justify-between items-center gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wide text-violet-950">2. Titik Koordinat Lokasi (GPS)</span>
+          <button type="button" onclick="refreshAbsenLocation()" class="text-[11px] font-bold text-violet-800 hover:text-violet-950 bg-white border border-violet-300 px-2.5 py-0.5 rounded-lg">↻ Deteksi GPS</button>
+        </div>
+        <p id="absenGpsStatus" class="text-xs text-slate-600">Mendeteksi lokasi perangkat...</p>
+        <div id="absenGpsResult" class="hidden text-xs space-y-1">
+          <p class="font-mono font-bold text-slate-900" id="absenCoordsText"></p>
+          <p class="text-[11px] text-slate-500" id="absenAccuracyText"></p>
+          <a id="absenMapsLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-bold text-violet-700 underline">📍 Cek Titik di Google Maps ↗</a>
+        </div>
+        <div id="absenManualGpsBox" class="hidden pt-2 border-t border-violet-200 space-y-1.5">
+          <p class="text-[11px] text-slate-700 leading-snug"><strong>Mode Cadangan:</strong> Salin koordinat dari Google Maps (contoh: <code>-1.72345, 105.45678</code>), lalu tempel di bawah:</p>
+          <input id="absenManualCoordsInput" type="text" oninput="parseManualCoords(this.value)" placeholder="Tempel koordinat, misal: -1.72345, 105.45678" class="w-full border border-violet-300 bg-white rounded-xl px-3 py-1.5 text-xs font-mono" />
+        </div>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2.5">
+        <div class="flex justify-between items-center">
+          <span class="text-[11px] font-bold uppercase tracking-wide text-amber-950">3. Foto Bukti Kehadiran (Wajib)</span>
+          <span class="text-[10px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">Kamera / Selfie</span>
+        </div>
+        <p class="text-[11px] text-slate-600 leading-snug">Ambil foto selfie di lokasi tempat PKL sebagai bukti sah kehadiran.</p>
+        <input id="absenPhotoInput" type="file" accept="image/*" capture="user" onchange="handleAbsenPhotoChange(event)" class="w-full border border-amber-300 bg-white rounded-xl px-3 py-2 text-xs" />
+        <div id="absenPhotoPreviewBox" class="hidden space-y-2">
+          <div class="relative rounded-2xl overflow-hidden border border-slate-300 bg-slate-900">
+            <img id="absenPhotoPreview" src="" alt="Preview Foto Absen" class="w-full max-h-52 object-cover" />
+            <div class="bg-slate-950/80 text-white text-[10px] px-3 py-1.5 font-mono" id="absenPhotoWatermarkInfo"></div>
+          </div>
+          <button type="button" onclick="clearAbsenPhoto()" class="text-xs font-semibold text-rose-700 hover:underline">✕ Hapus & Ambil Ulang Foto</button>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeAbsenModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-sm transition">Batal</button>
+        <button type="submit" id="btnSubmitAbsenFinal" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition">✓ Simpan Bukti Absen</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL IZIN / SAKIT -->
+<div id="izinSakitModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[60] flex items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[94vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+      <div>
+        <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">Kehadiran Manual</span>
+        <h3 class="font-extrabold text-base text-slate-900 mt-1">Input Keterangan Sakit / Izin PKL</h3>
+      </div>
+      <button type="button" onclick="closeIzinSakitModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+    </div>
+    <div class="p-3 rounded-2xl bg-rose-50/80 border border-rose-200 text-xs text-rose-950 leading-relaxed">
+      <strong>Ketentuan:</strong> Wajib melampirkan foto surat keterangan dokter, surat izin orang tua, atau surat tugas sekolah.
+    </div>
+    <form onsubmit="submitIzinSakitAbsen(event)" class="space-y-3.5">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">1. Status</label>
+          <select id="izinSakitTipe" required onchange="refreshIzinSakitWatermark()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-slate-50 font-semibold">
+            <option value="Sakit">Sakit</option>
+            <option value="Izin">Izin</option>
+            <option value="Dispensasi">Dispensasi Sekolah</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">2. Tanggal</label>
+          <input id="izinSakitDate" type="date" min="2026-12-01" required onchange="refreshIzinSakitWatermark()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-semibold" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">3. Alasan Singkat (Wajib)</label>
+        <input id="izinSakitReason" type="text" required placeholder="Contoh: Demam tinggi, surat dokter terlampir" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+      </div>
+      <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+        <span class="text-[11px] font-bold uppercase tracking-wide text-amber-950 block">4. Foto Surat Keterangan (Wajib)</span>
+        <input id="izinSakitPhotoInput" type="file" accept="image/*" onchange="handleIzinSakitPhotoChange(event)" class="w-full border border-amber-300 bg-white rounded-xl px-3 py-2 text-xs" />
+        <div id="izinSakitPhotoPreviewBox" class="hidden space-y-2">
+          <div class="relative rounded-2xl overflow-hidden border border-slate-300 bg-slate-900">
+            <img id="izinSakitPhotoPreview" src="" alt="Preview Surat" class="w-full max-h-52 object-contain mx-auto" />
+            <div class="bg-slate-950/80 text-white text-[10px] px-3 py-1.5 font-mono" id="izinSakitWatermarkInfo"></div>
+          </div>
+          <button type="button" onclick="clearIzinSakitPhoto()" class="text-xs font-semibold text-rose-700 hover:underline">✕ Hapus Foto</button>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeIzinSakitModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-sm">Batal</button>
+        <button type="submit" id="btnSubmitIzinSakit" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md">✓ Simpan Keterangan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL ABSENSI MANUAL SUSULAN -->
+<div id="manualAbsenModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[60] flex items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[94vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+      <div>
+        <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800">Absen Manual Susulan</span>
+        <h3 class="font-extrabold text-base text-slate-900 mt-1">Input Kehadiran Susulan PKL</h3>
+      </div>
+      <button type="button" onclick="closeManualAbsenModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+    </div>
+    <div class="p-3 rounded-2xl bg-violet-50/80 border border-violet-200 text-xs text-violet-950 leading-relaxed">
+      <strong>Ketentuan:</strong> Tanggal absen susulan dapat diubah sesuai tanggal PKL (mulai <strong>1 Desember 2026</strong> hingga <strong>hari ini</strong>), <u>tidak boleh memilih tanggal di hari berikutnya</u>. Wajib input Absen Masuk sebelum Absen Pulang.
+    </div>
+    <form onsubmit="submitManualSusulanAbsen(event)" class="space-y-3.5">
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">1. Pilih Tanggal PKL (Maksimal Hari Ini)</label>
+        <input id="manualAbsenDateInput" type="date" min="2026-12-01" required onchange="validateManualSusulanDate(); refreshManualPhotoWatermark()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 font-semibold" />
+        <p id="manualAbsenDateHint" class="text-[11px] text-slate-500 mt-1"></p>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">2. Jenis Presensi</label>
+          <select id="manualAbsenTipe" required onchange="onManualTipeChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-slate-50 font-semibold">
+            <option value="Masuk">Absen Masuk</option>
+            <option value="Pulang">Absen Pulang</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">3. Jam Kehadiran</label>
+          <input id="manualAbsenTime" type="time" value="07:30" required onchange="refreshManualPhotoWatermark()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-mono font-bold" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">4. Keterangan Absen Susulan (Wajib)</label>
+        <select id="manualAbsenReasonSelect" required onchange="onManualReasonSelectChange()" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm bg-slate-50 font-semibold">
+          <option value="Masalah Teknis">Masalah Teknis</option>
+          <option value="Lupa Absen">Lupa Absen</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+        <div id="manualAbsenOtherReasonBox" class="hidden mt-2">
+          <input id="manualAbsenOtherReasonInput" type="text" placeholder="Ketik alasan absen susulan secara manual..." class="w-full border border-violet-300 bg-violet-50/40 rounded-xl px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        </div>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2">
+        <span class="text-[11px] font-bold uppercase tracking-wide text-amber-950 block">5. Foto Dokumentasi (Opsional)</span>
+        <input id="manualAbsenPhotoInput" type="file" accept="image/*" onchange="handleManualAbsenPhotoChange(event)" class="w-full border border-amber-300 bg-white rounded-xl px-3 py-2 text-xs" />
+        <div id="manualAbsenPhotoPreviewBox" class="hidden space-y-2">
+          <div class="relative rounded-2xl overflow-hidden border border-slate-300 bg-slate-900">
+            <img id="manualAbsenPhotoPreview" src="" alt="Preview Foto Susulan" class="w-full max-h-48 object-cover" />
+            <div class="bg-slate-950/80 text-white text-[10px] px-3 py-1.5 font-mono" id="manualAbsenWatermarkInfo"></div>
+          </div>
+          <button type="button" onclick="clearManualAbsenPhoto()" class="text-xs font-semibold text-rose-700 hover:underline">✕ Hapus Foto</button>
+        </div>
+      </div>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeManualAbsenModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-sm">Batal</button>
+        <button type="submit" id="btnSubmitManualAbsen" class="flex-1 bg-violet-600 hover:bg-violet-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md">✓ Simpan Absen</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL VIEWER FOTO -->
+<div id="photoViewerModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-xs z-[75] flex items-center justify-center p-4 no-print" onclick="closePhotoViewer()">
+  <div class="bg-white rounded-3xl max-w-lg w-full p-4 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+    <div class="flex justify-between items-center border-b border-slate-100 pb-2.5">
+      <div>
+        <h3 id="photoViewerTitle" class="font-bold text-sm text-slate-900">Bukti Foto</h3>
+        <p id="photoViewerSub" class="text-xs text-slate-500"></p>
+      </div>
+      <button onclick="closePhotoViewer()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-500 font-bold text-lg">&times;</button>
+    </div>
+    <div class="rounded-2xl overflow-hidden bg-slate-900 border border-slate-200">
+      <img id="photoViewerImg" src="" alt="Foto Bukti" class="w-full max-h-[65vh] object-contain mx-auto" />
+    </div>
+    <div class="flex justify-between items-center gap-2 text-xs">
+      <a id="photoViewerMapBtn" href="#" target="_blank" rel="noopener noreferrer" class="hidden bg-violet-50 hover:bg-violet-100 text-violet-800 font-bold px-3 py-2 rounded-xl">📍 Buka di Google Maps ↗</a>
+      <button onclick="closePhotoViewer()" class="ml-auto bg-slate-900 text-white font-semibold px-4 py-2 rounded-xl">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOM POPUP ALERT -->
+<div id="customAlertModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[80] flex items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-100 space-y-4 text-center">
+    <div id="customAlertIcon" class="mx-auto w-12 h-12 rounded-2xl flex items-center justify-center text-2xl font-bold"></div>
+    <h3 id="customAlertTitle" class="font-bold text-base text-slate-900"></h3>
+    <p id="customAlertMessage" class="text-sm text-slate-600 whitespace-pre-line leading-relaxed"></p>
+    <button onclick="closeCustomAlert()" id="customAlertBtn" class="w-full bg-violet-600 hover:bg-violet-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">Mengerti</button>
+  </div>
+</div>
+
+<!-- CUSTOM POPUP CONFIRM -->
+<div id="customConfirmModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-[80] flex items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+    <div class="flex items-start gap-3.5">
+      <div id="customConfirmIcon" class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl font-bold shrink-0">!</div>
+      <div>
+        <h3 id="customConfirmTitle" class="font-bold text-base text-slate-900">Konfirmasi Tindakan</h3>
+        <p id="customConfirmMessage" class="text-sm text-slate-600 mt-1 whitespace-pre-line leading-relaxed"></p>
+      </div>
+    </div>
+    <div class="flex gap-2.5 pt-2">
+      <button type="button" id="customConfirmNoBtn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-sm transition">Tidak, Batal</button>
+      <button type="button" id="customConfirmYesBtn" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">Ya, Lanjutkan</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOM POPUP PROMPT -->
+<div id="customPromptModal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-[80] flex items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+    <h3 id="customPromptTitle" class="font-bold text-base text-slate-900">Catatan Bimbingan Guru</h3>
+    <p id="customPromptDesc" class="text-xs text-slate-500">Tambahkan catatan umpan balik (opsional):</p>
+    <input id="customPromptInput" type="text" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+    <div class="flex gap-2.5 pt-1">
+      <button type="button" id="customPromptCancelBtn" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-sm transition">Batal</button>
+      <button type="button" id="customPromptOkBtn" class="flex-1 bg-violet-600 hover:bg-violet-700 text-white font-semibold py-2.5 rounded-xl text-sm transition">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL EDIT PROFIL & PIN SENDIRI -->
+<div id="profileModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[70] flex items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[92vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+      <h3 class="font-bold text-base text-slate-900">⚙ Pengaturan Profil & PIN Akun</h3>
+      <button onclick="closeProfileModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+    </div>
+    <form onsubmit="handleUpdateOwnProfile(event)" class="space-y-3">
+      <div>
+        <label class="block text-xs font-bold text-slate-500 mb-1">ID / NISN Pengguna (Login)</label>
+        <input id="profId" type="text" disabled class="w-full border border-slate-200 bg-slate-100 rounded-xl px-3.5 py-2 text-sm text-slate-500" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap & Gelar</label>
+        <input id="profName" type="text" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nomor HP / WhatsApp</label>
+        <input id="profPhone" type="text" placeholder="0812xxxxxxxx" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+      </div>
+      <div id="profSiswaFields" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">NIS Sekolah (Opsional)</label>
+          <input id="profNis" type="text" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+          <select id="profKelas" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm bg-slate-50"></select>
+        </div>
+        <div class="p-3 rounded-2xl bg-violet-50/70 border border-violet-200 space-y-1.5">
+          <div class="flex justify-between items-center gap-2">
+            <label class="block text-xs font-bold text-violet-950">Guru Pembimbing</label>
+            <span id="profGuruChangeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-violet-100 text-violet-800">Sisa kuota ubah: 3x</span>
+          </div>
+          <select id="profGuruSelect" class="w-full border border-violet-300 rounded-xl px-3 py-2 text-xs bg-white font-semibold"></select>
+          <p id="profGuruChangeHint" class="text-[11px] text-slate-600 leading-snug">Anda dapat mengubah pilihan Guru Pembimbing maksimal 3 kali.</p>
+        </div>
+      </div>
+      <div id="profDudikaFields" class="hidden space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pimpinan DUDIKA</label>
+          <input id="profPimpinan" type="text" placeholder="Contoh: Bpk. Ahmad Fauzi, S.T." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan Pembimbing Lapangan</label>
+          <input id="profJabatan" type="text" placeholder="Contoh: Kepala Bengkel / HRD" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">PIN / Kata Sandi Login Baru</label>
+        <input id="profPin" type="text" required minlength="4" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-mono font-bold text-violet-700" />
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" onclick="closeProfileModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-sm">Batal</button>
+        <button type="submit" class="flex-1 bg-violet-600 hover:bg-violet-700 text-white font-bold py-2.5 rounded-xl text-sm">✓ Simpan Perubahan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL EDIT USER OLEH ADMIN -->
+<div id="adminEditUserModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-[70] flex items-center justify-center p-4 no-print">
+  <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[92vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b border-slate-100 pb-3">
+      <h3 class="font-bold text-base text-slate-900">✎ Edit Data Akun Pengguna (Admin)</h3>
+      <button onclick="closeAdminEditModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-700 font-bold text-lg">&times;</button>
+    </div>
+    <form onsubmit="handleAdminSaveUser(event)" class="space-y-3">
+      <input id="admEditKey" type="hidden" />
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Peran</label>
+          <input id="admEditRole" type="text" disabled class="w-full border border-slate-200 bg-slate-100 rounded-xl px-3 py-2 text-xs uppercase font-bold" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">ID / NISN</label>
+          <input id="admEditId" type="text" disabled class="w-full border border-slate-200 bg-slate-100 rounded-xl px-3 py-2 text-xs font-mono" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap & Gelar</label>
+        <input id="admEditName" type="text" required class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Nomor HP / WhatsApp</label>
+        <input id="admEditPhone" type="text" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm" />
+      </div>
+      <div id="admEditSiswaExtra" class="hidden space-y-2.5">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">NIS Sekolah</label>
+            <input id="admEditNis" type="text" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+            <select id="admEditKelas" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs bg-slate-50"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Tempat PKL</label>
+          <input id="admEditTempat" type="text" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Lokasi / Wilayah</label>
+          <input id="admEditLokasi" type="text" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Guru Pembimbing</label>
+          <select id="admEditGuru" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs bg-slate-50"></select>
+          <div class="flex items-center justify-between mt-1.5 text-[11px] text-slate-500">
+            <span id="admEditGuruCountText">Kuota ubah guru siswa: 0/3</span>
+            <label class="inline-flex items-center gap-1 text-violet-700 font-semibold cursor-pointer">
+              <input id="admResetGuruQuota" type="checkbox" /> Reset kuota ke 0/3
+            </label>
+          </div>
+        </div>
+      </div>
+      <div id="admEditDudikaExtra" class="hidden space-y-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Instansi / Tempat PKL</label>
+          <input id="admEditInstansi" type="text" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pimpinan DUDIKA</label>
+          <input id="admEditPimpinan" type="text" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan Pembimbing</label>
+          <input id="admEditJabatan" type="text" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-xs" />
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-700 mb-1">Reset PIN Login</label>
+        <input id="admEditPin" type="text" required minlength="4" class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-mono font-bold text-rose-700" />
+      </div>
+      <div class="flex gap-2.5 pt-2">
+        <button type="button" onclick="closeAdminEditModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 rounded-xl text-sm">Batal</button>
+        <button type="submit" class="flex-1 bg-violet-600 hover:bg-violet-700 text-white font-bold py-2.5 rounded-xl text-sm">✓ Simpan Data</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Entry Point ES Module -->
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
