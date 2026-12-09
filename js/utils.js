@@ -152,23 +152,23 @@ export function showPopupPrompt(defaultValue = "", options = {}) {
   });
 }
 
-export function renderPaginationControls(containerId, section, totalItems, currentPage, customPageSize = PAGE_SIZE) {
+export function renderPaginationControls(containerId, section, totalItems, currentPage) {
   const el = document.getElementById(containerId);
   if (!el) return;
-  const totalPages = Math.max(1, Math.ceil(totalItems / customPageSize));
+  const totalPages = Math.max(1, Math.ceil(totalItems / PAGE_SIZE));
   const safePage = Math.min(Math.max(1, currentPage), totalPages);
-  const startIdx = totalItems === 0 ? 0 : ((safePage - 1) * customPageSize) + 1;
-  const endIdx = Math.min(totalItems, safePage * customPageSize);
+  const startIdx = totalItems === 0 ? 0 : ((safePage - 1) * PAGE_SIZE) + 1;
+  const endIdx = Math.min(totalItems, safePage * PAGE_SIZE);
 
   el.innerHTML = `
-    <span class="text-slate-500 font-medium"><strong>${startIdx}–${endIdx}</strong> dari <strong>${totalItems}</strong> (${customPageSize}/hal)</span>
+    <span class="text-slate-500 font-medium">Menampilkan <strong>${startIdx}–${endIdx}</strong> dari <strong>${totalItems}</strong> data (25/halaman)</span>
     <div class="flex items-center gap-1.5">
-      <button type="button" ${safePage <= 1 ? "disabled" : `onclick="changePage('${section}', ${safePage - 1})"`} class="px-2.5 py-1 rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 disabled:opacity-40 hover:bg-slate-50">
-        ←
+      <button type="button" ${safePage <= 1 ? "disabled" : `onclick="changePage('${section}', ${safePage - 1})"`} class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 disabled:opacity-40 hover:bg-slate-50">
+        ← Sebelumnya
       </button>
-      <span class="px-2.5 py-1 font-bold text-violet-700 bg-violet-50 rounded-xl">${safePage}/${totalPages}</span>
-      <button type="button" ${safePage >= totalPages ? "disabled" : `onclick="changePage('${section}', ${safePage + 1})"`} class="px-2.5 py-1 rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 disabled:opacity-40 hover:bg-slate-50">
-        →
+      <span class="px-3 py-1.5 font-bold text-violet-700 bg-violet-50 rounded-xl">Hal ${safePage} / ${totalPages}</span>
+      <button type="button" ${safePage >= totalPages ? "disabled" : `onclick="changePage('${section}', ${safePage + 1})"`} class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white font-semibold text-slate-700 disabled:opacity-40 hover:bg-slate-50">
+        Berikutnya →
       </button>
     </div>
   `;
