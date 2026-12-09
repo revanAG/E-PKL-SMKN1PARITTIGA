@@ -18,7 +18,9 @@ export async function dbGet(path, options = {}) {
   const queryStr = params.length ? `?${params.join("&")}` : "";
   const url = `${FIREBASE_DB_URL}/${path}.json${queryStr}`;
   const res = await fetch(url);
-  if (!res.ok) return {};
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
+  }
   return (await res.json()) || {};
 }
 
@@ -26,7 +28,11 @@ export async function dbGetLimited(path, limit = 150) {
   try {
     return await dbGet(path, { orderBy: "$key", limitToLast: limit });
   } catch (e) {
-    return await dbGet(path);
+    try {
+      return await dbGet(path);
+    } catch (_) {
+      return {};
+    }
   }
 }
 
@@ -34,12 +40,20 @@ export async function dbGetEqualTo(path, field, value) {
   try {
     return await dbGet(path, { orderBy: field, equalTo: value });
   } catch (e) {
-    const fallbackAll = await dbGet(path);
-    const filtered = {};
-    for (const [k, v] of Object.entries(fallbackAll)) {
-      if (v && v[field] === value) filtered[k] = v;
+    try {
+      const fallbackAll = await dbGet(path);
+      const filtered = {};
+      const targetNorm = String(value || "").trim().toLowerCase();
+      for (const [k, v] of Object.entries(fallbackAll)) {
+        if (v && v[field] !== undefined) {
+          const valNorm = String(v[field] || "").trim().toLowerCase();
+          if (valNorm === targetNorm) filtered[k] = v;
+        }
+      }
+      return filtered;
+    } catch (_) {
+      return {};
     }
-    return filtered;
   }
 }
 
@@ -49,11 +63,13 @@ export async function dbGetSingleUser(role, id) {
   if (state.dbCache.users && state.dbCache.users[key]) {
     return state.dbCache.users[key];
   }
-  const user = await dbGet(`users/${key}`);
-  if (user && user.id) {
-    state.dbCache.users[key] = user;
-    return user;
-  }
+  try {
+    const user = await dbGet(`users/${key}`);
+    if (user && user.id) {
+      state.dbCache.users[key] = user;
+      return user;
+    }
+  } catch (_) {}
   return null;
 }
 
@@ -124,7 +140,12 @@ export async function getCachedUsers(forceRefresh = false) {
       }
     }
   } catch (e) {}
-  const freshUsers = await dbGet("users");
+  let freshUsers = {};
+  try {
+    freshUsers = await dbGet("users");
+  } catch (_) {
+    freshUsers = {};
+  }
   state.dbCache.users = freshUsers;
   try {
     localStorage.setItem(USERS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: freshUsers }));
@@ -165,8 +186,8 @@ export async function fetchScopedGradesAndReports(siswaIds) {
   const reportsMeta = {};
   await Promise.all(siswaIds.map(async (sid) => {
     const [g, r] = await Promise.all([
-      dbGet(`grades/${sid}`),
-      dbGet(`reportsMeta/${sid}`)
+      dbGet(`grades/${sid}`).catch(() => ({})),
+      dbGet(`reportsMeta/${sid}`).catch(() => ({}))
     ]);
     if (g && Object.keys(g).length > 0) grades[sid] = g;
     if (r && r.fileName) reportsMeta[sid] = r;
