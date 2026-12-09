@@ -53,10 +53,6 @@ import {
   exportRekapPenggunaXLSX
 } from './admin.js';
 
-function normStr(val) {
-  return String(val || "").trim().toLowerCase();
-}
-
 // =========================================================================
 // SMART BANDWIDTH SYNC ENGINE (SCOPED & LIMIT-TO-LAST QUERIES)
 // =========================================================================
@@ -73,9 +69,9 @@ export async function syncAll(forceUsers = false) {
       const [myJournals, myAttendance, myGrade, myReportMeta, presence] = await Promise.all([
         dbGetEqualTo("journals", "siswaId", u.id),
         dbGetEqualTo("attendance", "siswaId", u.id),
-        dbGet(`grades/${u.id}`).catch(() => ({})),
-        dbGet(`reportsMeta/${u.id}`).catch(() => ({})),
-        dbGet("presence").catch(() => ({}))
+        dbGet(`grades/${u.id}`),
+        dbGet(`reportsMeta/${u.id}`),
+        dbGet("presence")
       ]);
       state.dbCache.journals = myJournals;
       state.dbCache.attendance = myAttendance;
@@ -84,41 +80,33 @@ export async function syncAll(forceUsers = false) {
       state.dbCache.presence = presence;
 
     } else if (u.role === "guru") {
-      // Guru mengunduh jurnal, absensi, nilai & meta laporan berdasarkan ID SISWA BIMBINGANNYA!
+      // Guru hanya mengunduh jurnal, absensi, nilai & meta laporan SISWA BIMBINGANNYA SAJA!
       const allUsers = Object.values(users || {}).filter(Boolean);
-      const myGuruName = normStr(u.name);
-      const mySiswaIds = allUsers
-        .filter(s => s.role === "siswa" && normStr(s.guru) === myGuruName)
-        .map(s => s.id);
-
-      const [journalChunks, attendanceChunks, scopedData, presence] = await Promise.all([
-        Promise.all(mySiswaIds.map(sid => dbGetEqualTo("journals", "siswaId", sid))),
-        Promise.all(mySiswaIds.map(sid => dbGetEqualTo("attendance", "siswaId", sid))),
+      const mySiswaIds = allUsers.filter(s => s.role === "siswa" && s.guru === u.name).map(s => s.id);
+      const [myJournals, myAttendance, scopedData, presence] = await Promise.all([
+        dbGetEqualTo("journals", "guru", u.name),
+        dbGetEqualTo("attendance", "guru", u.name),
         fetchScopedGradesAndReports(mySiswaIds),
-        dbGet("presence").catch(() => ({}))
+        dbGet("presence")
       ]);
-      state.dbCache.journals = Object.assign({}, ...journalChunks);
-      state.dbCache.attendance = Object.assign({}, ...attendanceChunks);
+      state.dbCache.journals = myJournals;
+      state.dbCache.attendance = myAttendance;
       state.dbCache.grades = scopedData.grades;
       state.dbCache.reportsMeta = scopedData.reportsMeta;
       state.dbCache.presence = presence;
 
     } else if (u.role === "dudika") {
-      // DUDIKA mengunduh jurnal, absensi, nilai & meta laporan berdasarkan ID SISWA DI INSTANSINYA!
+      // DUDIKA hanya mengunduh jurnal, absensi, nilai & meta laporan SISWA DI INSTANSINYA SAJA!
       const allUsers = Object.values(users || {}).filter(Boolean);
-      const myTempat = normStr(u.tempat);
-      const mySiswaIds = allUsers
-        .filter(s => s.role === "siswa" && normStr(s.tempat) === myTempat)
-        .map(s => s.id);
-
-      const [journalChunks, attendanceChunks, scopedData, presence] = await Promise.all([
-        Promise.all(mySiswaIds.map(sid => dbGetEqualTo("journals", "siswaId", sid))),
-        Promise.all(mySiswaIds.map(sid => dbGetEqualTo("attendance", "siswaId", sid))),
+      const mySiswaIds = allUsers.filter(s => s.role === "siswa" && s.tempat === u.tempat).map(s => s.id);
+      const [myJournals, myAttendance, scopedData, presence] = await Promise.all([
+        dbGetEqualTo("journals", "tempat", u.tempat),
+        dbGetEqualTo("attendance", "tempat", u.tempat),
         fetchScopedGradesAndReports(mySiswaIds),
-        dbGet("presence").catch(() => ({}))
+        dbGet("presence")
       ]);
-      state.dbCache.journals = Object.assign({}, ...journalChunks);
-      state.dbCache.attendance = Object.assign({}, ...attendanceChunks);
+      state.dbCache.journals = myJournals;
+      state.dbCache.attendance = myAttendance;
       state.dbCache.grades = scopedData.grades;
       state.dbCache.reportsMeta = scopedData.reportsMeta;
       state.dbCache.presence = presence;
@@ -126,11 +114,11 @@ export async function syncAll(forceUsers = false) {
     } else if (u.role === "admin") {
       // Admin memuat 200 record terbaru secara default; tombol "Semua Riwayat" memuat keseluruhan bila perlu
       const [journals, attendance, grades, reportsMeta, presence] = await Promise.all([
-        state.isFullDataLoaded ? dbGet("journals").catch(() => ({})) : dbGetLimited("journals", 200),
-        state.isFullDataLoaded ? dbGet("attendance").catch(() => ({})) : dbGetLimited("attendance", 200),
-        dbGet("grades").catch(() => ({})),
-        dbGet("reportsMeta").catch(() => ({})),
-        dbGet("presence").catch(() => ({}))
+        state.isFullDataLoaded ? dbGet("journals") : dbGetLimited("journals", 200),
+        state.isFullDataLoaded ? dbGet("attendance") : dbGetLimited("attendance", 200),
+        dbGet("grades"),
+        dbGet("reportsMeta"),
+        dbGet("presence")
       ]);
       state.dbCache.journals = journals;
       state.dbCache.attendance = attendance;
@@ -193,7 +181,7 @@ export function buildSidebarNavigation() {
         <i class="fa-solid fa-users w-4 text-center"></i> Rekap Siswa & Nilai
       </button>
       <button onclick="switchAdminTab('absen')" id="navAdmin_absen" class="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl transition text-left">
-        <i class="fa-solid fa-user-check w-4 text-center"></i> Rekap Absensi
+        <i class="fa-solid fa-user-check w-4 text-center"></i> Monitor Absensi
       </button>
       <button onclick="switchAdminTab('jurnal')" id="navAdmin_jurnal" class="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl transition text-left">
         <i class="fa-solid fa-book w-4 text-center"></i> Rekap Jurnal
@@ -231,7 +219,7 @@ export function buildSidebarNavigation() {
         <i class="fa-solid fa-award w-4 text-center"></i> Penilaian (<span id="badgeGuruGradedCount">0/0</span>)
       </button>
       <button onclick="switchGuruTab('absen')" id="navGuru_absen" class="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl transition text-left">
-        <i class="fa-solid fa-user-check w-4 text-center"></i> Rekap Absensi
+        <i class="fa-solid fa-user-check w-4 text-center"></i> Monitor Absensi
       </button>
       <button onclick="switchGuruTab('jurnal')" id="navGuru_jurnal" class="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl transition text-left">
         <i class="fa-solid fa-clipboard-check w-4 text-center"></i> Verifikasi Jurnal
@@ -250,7 +238,7 @@ export function buildSidebarNavigation() {
         <i class="fa-solid fa-award w-4 text-center"></i> Penilaian (<span id="badgeDudikaGradedCount">0/0</span>)
       </button>
       <button onclick="switchDudikaTab('absen')" id="navDudika_absen" class="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl transition text-left">
-        <i class="fa-solid fa-user-check w-4 text-center"></i> Rekap Absensi
+        <i class="fa-solid fa-user-check w-4 text-center"></i> Monitor Absensi
       </button>
       <button onclick="switchDudikaTab('jurnal')" id="navDudika_jurnal" class="w-full flex items-center gap-3 px-3.5 py-2.5 text-xs font-semibold rounded-xl transition text-left">
         <i class="fa-solid fa-signature w-4 text-center"></i> Paraf Jurnal
@@ -280,7 +268,7 @@ export function switchAdminTab(tab) {
     document.getElementById(`adminTab${cap}`)?.classList.toggle("hidden", t !== tab);
   });
   highlightSidebarItem("navAdmin_", tab);
-  const titles = { rekap: "Rekap Siswa & Nilai", absen: "Rekap Absensi Siswa", jurnal: "Rekap Jurnal Harian", users: "Akun & Import Excel" };
+  const titles = { rekap: "Rekap Siswa & Nilai", absen: "Monitor Absensi Siswa", jurnal: "Rekap Jurnal Harian", users: "Akun & Import Excel" };
   document.getElementById("topBarTitle").textContent = titles[tab] || "Dashboard Admin";
 
   if (tab === "rekap") renderAdminTable();
@@ -305,7 +293,7 @@ export function switchGuruTab(tab) {
     document.getElementById(`guruTab${cap}`)?.classList.toggle("hidden", t !== tab);
   });
   highlightSidebarItem("navGuru_", tab);
-  const titles = { utama: "Monitoring Siswa Bimbingan", penilaian: "Penilaian Laporan & Bimbingan", absen: "Rekap Absensi Bimbingan", jurnal: "Verifikasi Jurnal Siswa" };
+  const titles = { utama: "Monitoring Siswa Bimbingan", penilaian: "Penilaian Laporan & Bimbingan", absen: "Monitor Absensi Bimbingan", jurnal: "Verifikasi Jurnal Siswa" };
   document.getElementById("topBarTitle").textContent = titles[tab] || "Dashboard Guru";
 }
 
@@ -315,7 +303,7 @@ export function switchDudikaTab(tab) {
     document.getElementById(`dudikaTab${cap}`)?.classList.toggle("hidden", t !== tab);
   });
   highlightSidebarItem("navDudika_", tab);
-  const titles = { utama: "Dashboard Pembimbing DUDIKA", penilaian: "Penilaian Kompetensi Kerja Nyata", absen: "Absensi Siswa di Instansi", jurnal: "Paraf Logbook Harian" };
+  const titles = { utama: "Dashboard Pembimbing DUDIKA", penilaian: "Penilaian Kompetensi Kerja Nyata", absen: "Monitor Absensi Siswa", jurnal: "Paraf Logbook Harian" };
   document.getElementById("topBarTitle").textContent = titles[tab] || "Dashboard DUDIKA";
 }
 
@@ -354,7 +342,7 @@ export async function activateUserWorkspace(user) {
   else if (user.role === "guru") switchGuruTab("utama");
   else if (user.role === "dudika") switchDudikaTab("utama");
 
-  await syncAll(true);
+  await syncAll(false);
 }
 
 // =========================================================================

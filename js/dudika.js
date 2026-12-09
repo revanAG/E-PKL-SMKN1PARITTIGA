@@ -258,57 +258,176 @@ export function renderDudikaPenilaianTable() {
   renderPaginationControls("dudikaPenilaianPagination", "dudika_penilaian", list.length, page);
 }
 
+const REKAP_SISWA_PAGE_SIZE = 10;
+const dudikaMonitorState = {
+  page: 1,
+  selectedSiswaId: "all"
+};
+
+function renderDudikaRekapPagination(totalItems, currentPage) {
+  const container = document.getElementById("dudikaRekapSiswaAbsenPagination");
+  if (!container) return;
+  const totalPages = Math.max(1, Math.ceil(totalItems / REKAP_SISWA_PAGE_SIZE));
+  const safePage = Math.min(Math.max(1, currentPage), totalPages);
+  const startIdx = totalItems === 0 ? 0 : (safePage - 1) * REKAP_SISWA_PAGE_SIZE + 1;
+  const endIdx = Math.min(safePage * REKAP_SISWA_PAGE_SIZE, totalItems);
+
+  container.innerHTML = `
+    <span class="text-slate-500 font-medium">Menampilkan <strong>${startIdx}–${endIdx}</strong> dari <strong>${totalItems}</strong> siswa (10/hal)</span>
+    <div class="inline-flex items-center gap-1.5">
+      <button type="button" ${safePage <= 1 ? "disabled" : ""} onclick="changeDudikaRekapSiswaAbsenPage(${safePage - 1})"
+        class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white font-semibold text-slate-600 disabled:opacity-40 hover:bg-slate-100 transition">‹ Prev</button>
+      <span class="px-2.5 py-1 rounded-lg bg-violet-50 text-violet-700 font-bold">Hal ${safePage}/${totalPages}</span>
+      <button type="button" ${safePage >= totalPages ? "disabled" : ""} onclick="changeDudikaRekapSiswaAbsenPage(${safePage + 1})"
+        class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white font-semibold text-slate-600 disabled:opacity-40 hover:bg-slate-100 transition">Next ›</button>
+    </div>
+  `;
+}
+
+window.changeDudikaRekapSiswaAbsenPage = function(newPage) {
+  dudikaMonitorState.page = newPage;
+  renderDudikaAbsensi();
+};
+
+window.selectDudikaMonitorSiswa = function(siswaId) {
+  dudikaMonitorState.selectedSiswaId = (dudikaMonitorState.selectedSiswaId === siswaId) ? "all" : siswaId;
+  const filterSelect = document.getElementById("dudikaFilterAbsenSiswa");
+  if (filterSelect) filterSelect.value = dudikaMonitorState.selectedSiswaId;
+  state.pageState.dudika_absen = 1;
+  renderDudikaAbsensi();
+};
+
 export function renderDudikaAbsensi() {
   const u = state.currentUser;
   const allUsers = Object.values(state.dbCache.users || {}).filter(Boolean);
   const mySiswa = allUsers.filter(x => x.role === "siswa" && x.tempat === u.tempat);
   const mySiswaIds = new Set(mySiswa.map(s => s.id));
-  const selectedSiswa = document.getElementById("dudikaFilterAbsenSiswa")?.value || "all";
-  const sortBy = document.getElementById("dudikaAbsenSort")?.value || "date_desc";
-  const search = (document.getElementById("dudikaAbsenSearch")?.value || "").toLowerCase();
 
-  let entries = Object.entries(state.dbCache.attendance || {}).filter(([, a]) => mySiswaIds.has(a.siswaId));
-  if (selectedSiswa !== "all") entries = entries.filter(([, a]) => a.siswaId === selectedSiswa);
-  if (search) {
-    entries = entries.filter(([, a]) =>
-      (a.nama || "").toLowerCase().includes(search) ||
-      (a.kelas || "").toLowerCase().includes(search)
+  const selectedSiswa = document.getElementById("dudikaFilterAbsenSiswa")?.value || "all";
+  dudikaMonitorState.selectedSiswaId = selectedSiswa;
+  const sortBy = document.getElementById("dudikaAbsenSort")?.value || "date_desc";
+  const searchLog = (document.getElementById("dudikaAbsenSearch")?.value || "").toLowerCase();
+  const searchRekap = (document.getElementById("dudikaRekapSiswaAbsenSearch")?.value || "").toLowerCase();
+
+  const dudikaPeriodRange = resolveAbsenDateRange("dudika");
+  const periodEntries = Object.entries(state.dbCache.attendance || {}).filter(([attKey, a]) =>
+    mySiswaIds.has(a.siswaId) && matchesAbsenDateFilter(a, attKey, "dudika", dudikaPeriodRange)
+  );
+
+  // PANEL KIRI: Rekap per Siswa (10 data/halaman)
+  const statsMap = {};
+  mySiswa.forEach(s => {
+    statsMap[s.id] = { masuk: 0, pulang: 0, izinSakit: 0, telat: 0 };
+  });
+
+  periodEntries.forEach(([, a]) => {
+    const st = statsMap[a.siswaId];
+    if (!st) return;
+    const tipe = String(a.tipe || "");
+    const statusWaktu = String(a.statusWaktu || "");
+    if (tipe === "Masuk") st.masuk += 1;
+    else if (tipe === "Pulang") st.pulang += 1;
+    else if (["Izin", "Sakit", "Dispensasi"].includes(tipe)) st.izinSakit += 1;
+    if (statusWaktu.toLowerCase().includes("telat")) st.telat += 1;
+  });
+
+  let filteredSiswa = mySiswa.slice().sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  if (searchRekap) {
+    filteredSiswa = filteredSiswa.filter(s =>
+      (s.name || "").toLowerCase().includes(searchRekap) ||
+      (s.kelas || "").toLowerCase().includes(searchRekap)
     );
   }
 
-  const dudikaPeriodRange = resolveAbsenDateRange("dudika");
-  entries = entries.filter(([attKey, a]) => matchesAbsenDateFilter(a, attKey, "dudika", dudikaPeriodRange));
-  updateAbsenPeriodBadge("dudika", entries.length, dudikaPeriodRange);
+  const totalPages = Math.max(1, Math.ceil(filteredSiswa.length / REKAP_SISWA_PAGE_SIZE));
+  if (dudikaMonitorState.page > totalPages) dudikaMonitorState.page = totalPages;
+  const pagedSiswa = filteredSiswa.slice(
+    (dudikaMonitorState.page - 1) * REKAP_SISWA_PAGE_SIZE,
+    dudikaMonitorState.page * REKAP_SISWA_PAGE_SIZE
+  );
+
+  const rekapTbody = document.getElementById("dudikaRekapSiswaAbsenTable");
+  if (rekapTbody) {
+    rekapTbody.innerHTML = pagedSiswa.map(s => {
+      const st = statsMap[s.id] || { masuk: 0, pulang: 0, izinSakit: 0, telat: 0 };
+      const isSelected = selectedSiswa === s.id;
+      return `
+        <tr onclick="selectDudikaMonitorSiswa('${s.id}')" class="cursor-pointer transition ${isSelected ? 'bg-violet-50/90 ring-1 ring-inset ring-violet-300' : 'hover:bg-slate-50/80'}">
+          <td class="py-3 pl-4 pr-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-full ${isSelected ? 'bg-violet-600 text-white' : 'bg-amber-100 text-amber-800'} font-bold text-[11px] flex items-center justify-center shrink-0">
+                ${getInitials(s.name)}
+              </div>
+              <div class="min-w-0">
+                <div class="font-bold text-slate-800 truncate">${s.name}</div>
+                <div class="text-[11px] text-slate-400 truncate">${s.kelas || "-"} • Guru: ${s.guru || "-"}</div>
+              </div>
+            </div>
+          </td>
+          <td class="py-3 px-2 text-center"><span class="inline-flex items-center justify-center min-w-[28px] px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/70">${st.masuk}</span></td>
+          <td class="py-3 px-2 text-center"><span class="inline-flex items-center justify-center min-w-[28px] px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200/70">${st.pulang}</span></td>
+          <td class="py-3 px-2 text-center"><span class="inline-flex items-center justify-center min-w-[28px] px-2 py-0.5 rounded-full text-[11px] font-bold ${st.izinSakit > 0 ? 'bg-rose-50 text-rose-700 border border-rose-200/70' : 'bg-slate-100 text-slate-400'}">${st.izinSakit}</span></td>
+          <td class="py-3 px-2 text-center"><span class="inline-flex items-center justify-center min-w-[28px] px-2 py-0.5 rounded-full text-[11px] font-bold ${st.telat > 0 ? 'bg-amber-50 text-amber-700 border border-amber-200/70' : 'bg-slate-100 text-slate-400'}">${st.telat}</span></td>
+          <td class="py-3 pr-4 pl-2 text-right">${renderAttendanceProgressHTML(st.masuk)}</td>
+        </tr>
+      `;
+    }).join("") || `<tr><td colspan="6" class="p-6 text-center text-slate-400">Belum ada siswa PKL di instansi Anda.</td></tr>`;
+
+    renderDudikaRekapPagination(filteredSiswa.length, dudikaMonitorState.page);
+  }
+
+  // PANEL KANAN: Log Presensi Harian
+  let logEntries = periodEntries;
+  if (selectedSiswa !== "all") logEntries = logEntries.filter(([, a]) => a.siswaId === selectedSiswa);
+  if (searchLog) {
+    logEntries = logEntries.filter(([, a]) =>
+      (a.nama || "").toLowerCase().includes(searchLog) ||
+      (a.kelas || "").toLowerCase().includes(searchLog)
+    );
+  }
+
+  updateAbsenPeriodBadge("dudika", logEntries.length, dudikaPeriodRange);
+
+  const badgeEl = document.getElementById("dudikaSelectedSiswaLogBadge");
+  if (badgeEl) {
+    if (selectedSiswa !== "all") {
+      const sObj = mySiswa.find(s => s.id === selectedSiswa);
+      badgeEl.classList.remove("hidden");
+      badgeEl.classList.add("inline-flex");
+      badgeEl.innerHTML = `<span>${sObj?.name || selectedSiswa}</span> <button type="button" onclick="selectDudikaMonitorSiswa('all')" class="hover:text-rose-600 font-extrabold">✕</button>`;
+    } else {
+      badgeEl.classList.add("hidden");
+      badgeEl.classList.remove("inline-flex");
+    }
+  }
 
   if (sortBy === "date_desc") {
-    entries.reverse();
+    logEntries.reverse();
   } else if (sortBy !== "date_asc") {
-    entries.sort(([, a], [, b]) => {
+    logEntries.sort(([, a], [, b]) => {
       if (sortBy === "name_asc") return (a.nama || "").localeCompare(b.nama || "");
-      if (sortBy === "name_desc") return (b.nama || "").localeCompare(a.nama || "");
-      if (sortBy === "kelas_asc") return (a.kelas || "").localeCompare(b.kelas || "") || (a.nama || "").localeCompare(b.nama || "");
-      if (sortBy === "tipe_asc") return (a.tipe || "").localeCompare(b.tipe || "") || (a.nama || "").localeCompare(b.nama || "");
+      if (sortBy === "tipe_asc") return (a.tipe || "").localeCompare(b.tipe || "");
       return 0;
     });
   }
 
   const page = state.pageState.dudika_absen;
-  const pagedList = entries.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const pagedLogs = logEntries.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
-  document.getElementById("dudikaAbsensiTable").innerHTML = pagedList.map(([attKey, a]) => `
+  document.getElementById("dudikaAbsensiTable").innerHTML = pagedLogs.map(([attKey, a]) => `
     <tr class="hover:bg-slate-50/80 transition">
-      <td class="p-3.5 pl-5">
-        <div class="font-bold text-slate-800">${a.nama || "-"}</div>
-        <div class="text-[11px] text-slate-400">${a.kelas || "-"}</div>
+      <td class="py-3 pl-4 pr-2">
+        <div class="font-bold text-slate-800 leading-snug">${a.nama || "-"}</div>
+        <div class="text-[10px] text-slate-400">${a.kelas || "-"}</div>
+        <div class="text-[11px] font-semibold text-violet-700 mt-0.5">${a.waktu || "-"}</div>
       </td>
-      <td class="p-3.5">${renderAbsenBadgeWithTimeStatus(a)}</td>
-      <td class="p-3.5 text-slate-600">${a.waktu || "-"}</td>
-      <td class="p-3.5">${renderLocationCellHTML(a)}</td>
-      <td class="p-3.5 pr-5 text-center">${renderPhotoCellHTML(attKey, a)}</td>
+      <td class="py-3 px-2">${renderAbsenBadgeWithTimeStatus(a)}</td>
+      <td class="py-3 px-2">${renderLocationCellHTML(a)}</td>
+      <td class="py-3 pr-4 pl-2 text-center">${renderPhotoCellHTML(attKey, a)}</td>
     </tr>
-  `).join("") || `<tr><td colspan="5" class="p-6 text-center text-slate-400">Tidak ada data absensi pada filter/periode ini.</td></tr>`;
+  `).join("") || `<tr><td colspan="4" class="p-6 text-center text-slate-400">Tidak ada data absensi pada filter ini.</td></tr>`;
 
-  renderPaginationControls("dudikaAbsenPagination", "dudika_absen", entries.length, page);
+  renderPaginationControls("dudikaAbsenPagination", "dudika_absen", logEntries.length, page);
 }
 
 export function renderDudikaJurnalTab() {
