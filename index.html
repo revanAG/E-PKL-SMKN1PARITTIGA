@@ -883,130 +883,162 @@
           </div>
         </div>
 
-        <div id="guruTabAbsen" class="hidden space-y-5">
-  <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
-    <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
-      <div>
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <h3 class="font-extrabold text-base text-slate-800">Monitor Absensi Siswa Binaan</h3>
-        </div>
-        <p class="text-xs text-slate-400 mt-0.5">Rekap akumulasi kehadiran per siswa (10 data/halaman) & log presensi harian real-time.</p>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <select id="guruFilterAbsenSiswa" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-full px-3.5 py-2 text-xs bg-white font-semibold text-slate-700">
-          <option value="all">Semua Siswa Bimbingan</option>
-        </select>
-        <button onclick="exportRekapAbsensiXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full shadow-2xs transition">⬇ Export .XLSX</button>
-      </div>
-    </div>
+        <!-- TAB 3 GURU: MONITOR ABSENSI (2 KOLOM: REKAP PER SISWA & LOG HARIAN) -->
+        <div id="guruTabAbsen" class="hidden space-y-4">
+          <!-- Header & Filter Periode Global Monitor Absensi -->
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-violet-100 text-violet-700">Monitoring Terpadu</span>
+                  <h3 class="font-bold text-base text-slate-800">Monitor Absensi Siswa Bimbingan</h3>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">Rekap akumulasi kehadiran per siswa binaan (10/halaman) & log presensi harian</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <button onclick="exportRekapAbsensiXLSX()" class="bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold px-4 py-2 rounded-full shadow-2xs transition">
+                  ⬇ Export Rekap .XLSX
+                </button>
+              </div>
+            </div>
 
-    <div class="px-5 py-3.5 bg-slate-50/70 flex flex-wrap items-end gap-2.5 no-print">
-      <div>
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Periode Monitor</label>
-        <select id="guruAbsenPeriodMode" onchange="onAbsenPeriodModeChange('guru'); resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white font-semibold text-slate-700">
-          <option value="all">Semua Tanggal</option>
-          <option value="harian">Harian (Per Tanggal)</option>
-          <option value="mingguan">Mingguan (Per Minggu)</option>
-          <option value="bulanan">Bulanan (Per Bulan)</option>
-          <option value="kustom">Rentang Tanggal</option>
-        </select>
-      </div>
-      <div id="guruAbsenWrapHarian" class="hidden">
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Tanggal</label>
-        <input id="guruAbsenDateDay" type="date" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
-      </div>
-      <div id="guruAbsenWrapMingguan" class="hidden">
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Minggu</label>
-        <input id="guruAbsenDateWeek" type="week" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
-      </div>
-      <div id="guruAbsenWrapBulanan" class="hidden">
-        <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Bulan</label>
-        <input id="guruAbsenDateMonth" type="month" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
-      </div>
-      <div id="guruAbsenWrapKustom" class="hidden flex flex-wrap items-end gap-2">
-        <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Dari Tanggal</label>
-          <input id="guruAbsenDateStart" type="date" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Sampai Tanggal</label>
-          <input id="guruAbsenDateEnd" type="date" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
-        </div>
-      </div>
-      <div class="ml-auto flex items-center gap-2">
-        <span id="guruAbsenPeriodInfo" class="text-[11px] font-semibold text-violet-700 bg-violet-50 border border-violet-200/80 px-3 py-1.5 rounded-xl">Periode: Semua Data</span>
-        <button type="button" onclick="resetAbsenDateFilter('guru'); resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold px-3 py-1.5 rounded-xl transition">↺ Reset</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-    <div class="xl:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
-      <div class="p-4 md:p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2.5">
-        <div>
-          <h4 class="font-bold text-sm text-slate-800">Rekap per Siswa Binaan</h4>
-          <p class="text-[11px] text-slate-400">Menampilkan 10 siswa per halaman • Klik baris siswa untuk filter log</p>
-        </div>
-        <div class="relative">
-          <input id="guruRekapSiswaAbsenSearch" oninput="filterRekapSiswaAbsen('guru')" type="text" placeholder="Cari nama / kelas / DUDIKA..." class="w-48 pl-3.5 pr-8 py-1.5 text-xs bg-slate-100/80 border border-transparent focus:bg-white focus:border-violet-400 rounded-full outline-none" />
-          <i class="fa-solid fa-magnifying-glass text-slate-400 text-[11px] absolute right-3 top-2"></i>
-        </div>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-xs text-left border-collapse">
-          <thead>
-            <tr class="bg-slate-50 text-slate-400 uppercase text-[10px] font-bold border-b border-slate-100">
-              <th class="py-3 pl-4 pr-2">Siswa Binaan</th>
-              <th class="py-3 px-2 text-center">Masuk</th>
-              <th class="py-3 px-2 text-center">Pulang</th>
-              <th class="py-3 px-2 text-center">Izin/Sakit</th>
-              <th class="py-3 px-2 text-center">Telat</th>
-              <th class="py-3 pr-4 pl-2 text-right">Kehadiran</th>
-            </tr>
-          </thead>
-          <tbody id="guruRekapSiswaAbsenTable" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-      <div id="guruRekapSiswaAbsenPagination" class="p-3.5 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
-    </div>
-
-    <div class="xl:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
-      <div class="p-4 md:p-5 border-b border-slate-100 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h4 class="font-bold text-sm text-slate-800">Log Presensi Harian</h4>
-            <p class="text-[11px] text-slate-400">Aktivitas masuk, pulang & keterangan terbaru</p>
+            <!-- Filter Periode Tanggal -->
+            <div class="px-5 py-3.5 bg-slate-50/70 flex flex-wrap items-end gap-2.5 no-print">
+              <div>
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Periode Monitoring</label>
+                <select id="guruAbsenPeriodMode" onchange="onAbsenPeriodModeChange('guru'); resetPageState('guru_absen'); resetPageState('guru_absen_rekap'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white font-semibold text-slate-700">
+                  <option value="all">Semua Tanggal</option>
+                  <option value="harian">Harian (Per Tanggal)</option>
+                  <option value="mingguan">Mingguan (Per Minggu)</option>
+                  <option value="bulanan">Bulanan (Per Bulan)</option>
+                  <option value="kustom">Rentang Tanggal</option>
+                </select>
+              </div>
+              <div id="guruAbsenWrapHarian" class="hidden">
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Tanggal</label>
+                <input id="guruAbsenDateDay" type="date" onchange="resetPageState('guru_absen'); resetPageState('guru_absen_rekap'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+              </div>
+              <div id="guruAbsenWrapMingguan" class="hidden">
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Minggu</label>
+                <input id="guruAbsenDateWeek" type="week" onchange="resetPageState('guru_absen'); resetPageState('guru_absen_rekap'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+              </div>
+              <div id="guruAbsenWrapBulanan" class="hidden">
+                <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Bulan</label>
+                <input id="guruAbsenDateMonth" type="month" onchange="resetPageState('guru_absen'); resetPageState('guru_absen_rekap'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+              </div>
+              <div id="guruAbsenWrapKustom" class="hidden flex flex-wrap items-end gap-2">
+                <div>
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Dari Tanggal</label>
+                  <input id="guruAbsenDateStart" type="date" onchange="resetPageState('guru_absen'); resetPageState('guru_absen_rekap'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Sampai Tanggal</label>
+                  <input id="guruAbsenDateEnd" type="date" onchange="resetPageState('guru_absen'); resetPageState('guru_absen_rekap'); renderGuruAbsensi()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-white text-slate-700" />
+                </div>
+              </div>
+              <div class="ml-auto flex items-center gap-2">
+                <span id="guruAbsenPeriodInfo" class="text-[11px] font-semibold text-violet-700 bg-violet-50 border border-violet-200/80 px-3 py-1.5 rounded-xl">Periode: Semua Data</span>
+                <button type="button" onclick="resetAbsenDateFilter('guru'); resetPageState('guru_absen'); resetPageState('guru_absen_rekap'); renderGuruAbsensi()" class="border border-slate-200 bg-white hover:bg-slate-100 text-slate-600 text-xs font-semibold px-3 py-1.5 rounded-xl transition">↺ Reset</button>
+              </div>
+            </div>
           </div>
-          <span id="guruSelectedSiswaLogBadge" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-violet-50 text-violet-700 border border-violet-200"></span>
+
+          <!-- GRID 2 KOLOM: REKAP PER SISWA BINAAN (KIRI) & LOG PRESENSI HARIAN (KANAN) -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+            
+            <!-- PANEL KIRI: REKAP ABSENSI PER SISWA BINAAN (10 DATA PER HALAMAN) -->
+            <div class="xl:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden flex flex-col">
+              <div class="p-4 border-b border-slate-100 flex flex-wrap justify-between items-center gap-2.5">
+                <div>
+                  <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-users-viewfinder text-violet-600"></i>
+                    <span>Rekap Siswa per Siswa Binaan</span>
+                  </h4>
+                  <p class="text-[11px] text-slate-400">Menampilkan <strong>10 siswa/halaman</strong> • Klik baris siswa untuk filter log harian</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="relative">
+                    <input id="guruRekapAbsenSiswaSearch" oninput="debouncedSearch('guru_absen_rekap')" type="text" placeholder="Cari siswa / tempat..." class="w-44 pl-3.5 pr-8 py-1.5 text-xs bg-slate-100/80 border border-transparent focus:bg-white focus:border-violet-400 rounded-full outline-none" />
+                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-[11px] absolute right-3 top-2"></i>
+                  </div>
+                  <select id="guruRekapAbsenSiswaSort" onchange="resetPageState('guru_absen_rekap'); renderGuruRekapAbsenPerSiswa()" class="border border-slate-200 rounded-full px-3 py-1.5 text-xs bg-white font-semibold text-slate-600 outline-none">
+                    <option value="name_asc">Nama (A - Z)</option>
+                    <option value="name_desc">Nama (Z - A)</option>
+                    <option value="hadir_desc">Hadir Terbanyak</option>
+                    <option value="hadir_asc">Hadir Tersedikit</option>
+                    <option value="sakit_izin_desc">Sakit/Izin Terbanyak</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="overflow-x-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead>
+                    <tr class="bg-slate-50 text-slate-400 uppercase text-[10px] font-bold border-b border-slate-100">
+                      <th class="py-3 pl-4 pr-2">Siswa Binaan</th>
+                      <th class="py-3 px-2 text-center" title="Total Absen Masuk">Masuk</th>
+                      <th class="py-3 px-2 text-center" title="Total Absen Pulang">Pulang</th>
+                      <th class="py-3 px-2 text-center" title="Total Sakit">Sakit</th>
+                      <th class="py-3 px-2 text-center" title="Total Izin / Dispensasi">Izin</th>
+                      <th class="py-3 px-2">Kehadiran</th>
+                      <th class="py-3 pr-4 pl-2 text-right">Log</th>
+                    </tr>
+                  </thead>
+                  <tbody id="guruRekapPerSiswaTable" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+
+              <div id="guruRekapPerSiswaPagination" class="p-3.5 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-[11px]"></div>
+            </div>
+
+            <!-- PANEL KANAN: LOG PRESENSI HARIAN -->
+            <div class="xl:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden flex flex-col">
+              <div class="p-4 border-b border-slate-100 space-y-2.5">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                  <div>
+                    <h4 class="font-bold text-sm text-slate-800 flex items-center gap-2">
+                      <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i>
+                      <span>Log Presensi Harian</span>
+                    </h4>
+                    <p id="guruLogHarianSubtitle" class="text-[11px] text-slate-400">Menampilkan semua log presensi siswa binaan</p>
+                  </div>
+                  <button type="button" id="btnResetSelectedSiswaLog" onclick="selectSiswaForAbsenLog('all')" class="hidden text-[11px] font-bold bg-violet-50 hover:bg-violet-100 text-violet-700 border border-violet-200 px-2.5 py-1 rounded-full transition">
+                    ✕ Semua Siswa
+                  </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="guruFilterAbsenSiswa" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="flex-1 min-w-[140px] border border-slate-200 rounded-full px-3 py-1.5 text-xs bg-slate-50 font-semibold text-slate-700 outline-none">
+                    <option value="all">Semua Siswa Bimbingan</option>
+                  </select>
+                  <select id="guruAbsenSort" onchange="resetPageState('guru_absen'); renderGuruAbsenLogTable()" class="border border-slate-200 rounded-full px-3 py-1.5 text-xs bg-white font-semibold text-slate-600 outline-none">
+                    <option value="date_desc">Terbaru</option>
+                    <option value="date_asc">Terlama</option>
+                    <option value="name_asc">Nama (A - Z)</option>
+                    <option value="tipe_asc">Jenis Presensi</option>
+                  </select>
+                  <input id="guruAbsenSearch" oninput="debouncedSearch('guru_absen')" type="text" placeholder="Cari log..." class="w-32 border border-slate-200 rounded-full px-3 py-1.5 text-xs bg-slate-50 outline-none" />
+                </div>
+              </div>
+
+              <div class="overflow-x-auto max-h-[620px] overflow-y-auto">
+                <table class="w-full text-xs text-left border-collapse">
+                  <thead class="sticky top-0 z-10">
+                    <tr class="bg-slate-50 text-slate-400 uppercase text-[10px] font-bold border-b border-slate-100">
+                      <th class="py-3 pl-4 pr-2">Siswa & Waktu</th>
+                      <th class="py-3 px-2">Status</th>
+                      <th class="py-3 pr-4 pl-2 text-right">Bukti</th>
+                    </tr>
+                  </thead>
+                  <tbody id="guruAbsensiTable" class="divide-y divide-slate-100"></tbody>
+                </table>
+              </div>
+
+              <div id="guruAbsenPagination" class="p-3.5 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-[11px]"></div>
+            </div>
+
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <input id="guruAbsenSearch" oninput="debouncedSearch('guru_absen')" type="text" placeholder="Cari log siswa / tempat..." class="flex-1 min-w-[140px] border border-slate-200 rounded-full px-3.5 py-1.5 text-xs bg-slate-50 outline-none focus:bg-white focus:border-violet-400" />
-          <select id="guruAbsenSort" onchange="resetPageState('guru_absen'); renderGuruAbsensi()" class="border border-slate-200 rounded-full px-3 py-1.5 text-xs bg-white font-semibold text-slate-600">
-            <option value="date_desc">Terbaru</option>
-            <option value="date_asc">Terlama</option>
-            <option value="name_asc">Nama (A-Z)</option>
-            <option value="tipe_asc">Jenis Presensi</option>
-          </select>
-        </div>
-      </div>
-      <div class="overflow-x-auto max-h-[560px] overflow-y-auto">
-        <table class="w-full text-xs text-left border-collapse">
-          <thead class="sticky top-0 z-10">
-            <tr class="bg-slate-50 text-slate-400 uppercase text-[10px] font-bold border-b border-slate-100">
-              <th class="py-3 pl-4 pr-2">Siswa & Waktu</th>
-              <th class="py-3 px-2">Status</th>
-              <th class="py-3 px-2">Lokasi / Ket.</th>
-              <th class="py-3 pr-4 pl-2 text-center">Bukti</th>
-            </tr>
-          </thead>
-          <tbody id="guruAbsensiTable" class="divide-y divide-slate-100"></tbody>
-        </table>
-      </div>
-      <div id="guruAbsenPagination" class="p-3.5 border-t border-slate-100 bg-slate-50/50 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
-    </div>
-  </div>
-</div>
 
         <div id="guruTabJurnal" class="hidden bg-white rounded-3xl border border-slate-200/80 shadow-2xs overflow-hidden">
           <div class="p-5 border-b border-slate-100 flex flex-wrap justify-between items-center gap-3">

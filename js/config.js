@@ -17,6 +17,7 @@ export const USERS_CACHE_TTL_MS = 30 * 60 * 1000; // Cache daftar akun 30 menit 
 export const SESSION_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
 export const PAGE_SIZE = 25;
+export const GURU_REKAP_ABSEN_PAGE_SIZE = 10;
 export const MAX_GURU_CHANGES = 3;
 export const JAM_MASUK_MULAI_MENIT = 6 * 60;   // 06:00 WIB
 export const JAM_PULANG_MAKS_MENIT = 21 * 60;  // 21:00 WIB
@@ -40,7 +41,7 @@ export const state = {
   pageState: {
     admin_rekap: 1, admin_absen: 1, admin_jurnal: 1, admin_users: 1,
     siswa_absen: 1, siswa_jurnal: 1,
-    guru_siswa: 1, guru_penilaian: 1, guru_absen: 1, guru_jurnal: 1,
+    guru_siswa: 1, guru_penilaian: 1, guru_absen: 1, guru_absen_rekap: 1, guru_jurnal: 1,
     dudika_siswa: 1, dudika_penilaian: 1, dudika_absen: 1, dudika_jurnal: 1
   },
   searchTimers: {}

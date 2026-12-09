@@ -35,7 +35,11 @@ import {
 import {
   renderGuru, prefillGuruGradeForm, selectSiswaForGuruGrade,
   renderGuruPenilaianTable, renderGuruSiswaTable, editPimpinanDudikaFromGuru,
-  renderGuruAbsensi, renderGuruJurnalTable, verifikasiJurnal,
+  renderGuruAbsensi,
+  renderGuruRekapAbsenPerSiswa,
+  renderGuruAbsenLogTable,
+  selectSiswaForAbsenLog, renderGuruRekapAbsenPerSiswa, renderGuruAbsenLogTable,
+  selectSiswaForAbsenLog, renderGuruJurnalTable, verifikasiJurnal,
   verifikasiSemuaJurnalGuru, submitNilaiGuru
 } from './guru.js';
 import {
@@ -268,7 +272,7 @@ export function switchAdminTab(tab) {
     document.getElementById(`adminTab${cap}`)?.classList.toggle("hidden", t !== tab);
   });
   highlightSidebarItem("navAdmin_", tab);
-  const titles = { rekap: "Rekap Siswa & Nilai", absen: "Monitor Absensi Siswa", jurnal: "Rekap Jurnal Harian", users: "Akun & Import Excel" };
+  const titles = { rekap: "Rekap Siswa & Nilai", absen: "Monitor Monitor Absensi", jurnal: "Rekap Jurnal Harian", users: "Akun & Import Excel" };
   document.getElementById("topBarTitle").textContent = titles[tab] || "Dashboard Admin";
 
   if (tab === "rekap") renderAdminTable();
@@ -360,7 +364,8 @@ function triggerSectionRender(section) {
   else if (section === "siswa_absen" || section === "siswa_jurnal") renderSiswa();
   else if (section === "guru_siswa") renderGuruSiswaTable();
   else if (section === "guru_penilaian") renderGuruPenilaianTable();
-  else if (section === "guru_absen") renderGuruAbsensi();
+  else if (section === "guru_absen_rekap") renderGuruRekapAbsenPerSiswa();
+  else if (section === "guru_absen") renderGuruAbsenLogTable();
   else if (section === "guru_jurnal") renderGuruJurnalTable();
   else if (section === "dudika_siswa") renderDudikaSiswaTable();
   else if (section === "dudika_penilaian") renderDudikaPenilaianTable();
@@ -457,6 +462,9 @@ Object.assign(window, {
   renderGuruSiswaTable,
   renderGuruPenilaianTable,
   renderGuruAbsensi,
+  renderGuruRekapAbsenPerSiswa,
+  renderGuruAbsenLogTable,
+  selectSiswaForAbsenLog,
   renderGuruJurnalTable,
   prefillGuruGradeForm,
   selectSiswaForGuruGrade,
