@@ -12,10 +12,6 @@ import {
   matchesAbsenDateFilter, updateAbsenPeriodBadge
 } from './utils.js';
 
-function normStr(val) {
-  return String(val || "").trim().toLowerCase();
-}
-
 function getStatusBadgeHTML(role, id) {
   const online = isUserOnline(role, id);
   if (online) {
@@ -30,8 +26,7 @@ function getStatusBadgeHTML(role, id) {
 
 export function renderGuru() {
   const allUsers = Object.values(state.dbCache.users || {}).filter(Boolean);
-  const myGuruName = normStr(state.currentUser.name);
-  const mySiswa = allUsers.filter(u => u.role === "siswa" && normStr(u.guru) === myGuruName);
+  const mySiswa = allUsers.filter(u => u.role === "siswa" && u.guru === state.currentUser.name);
 
   const onlineCount = mySiswa.filter(s => isUserOnline("siswa", s.id)).length;
   const pdfCount = mySiswa.filter(s => state.dbCache.reportsMeta[s.id]?.fileName).length;
@@ -97,9 +92,8 @@ export function selectSiswaForGuruGrade(siswaId) {
 
 export function renderGuruPenilaianTable() {
   const allUsers = Object.values(state.dbCache.users || {}).filter(Boolean);
-  const myGuruName = normStr(state.currentUser.name);
   const search = (document.getElementById("guruPenilaianSearch")?.value || "").toLowerCase();
-  let list = allUsers.filter(u => u.role === "siswa" && normStr(u.guru) === myGuruName);
+  let list = allUsers.filter(u => u.role === "siswa" && u.guru === state.currentUser.name);
 
   if (search) {
     list = list.filter(s =>
@@ -144,11 +138,10 @@ export function renderGuruPenilaianTable() {
 
 export function renderGuruSiswaTable() {
   const allUsers = Object.values(state.dbCache.users || {}).filter(Boolean);
-  const myGuruName = normStr(state.currentUser.name);
   const search = (document.getElementById("guruSiswaSearch")?.value || "").toLowerCase();
   const sortBy = document.getElementById("guruSiswaSort")?.value || "name_asc";
 
-  let mySiswa = allUsers.filter(u => u.role === "siswa" && normStr(u.guru) === myGuruName);
+  let mySiswa = allUsers.filter(u => u.role === "siswa" && u.guru === state.currentUser.name);
 
   if (search) {
     mySiswa = mySiswa.filter(s =>
@@ -249,14 +242,13 @@ export async function editPimpinanDudikaFromGuru(encodedTempat, syncCallback) {
 
 export function renderGuruAbsensi() {
   const allUsers = Object.values(state.dbCache.users || {}).filter(Boolean);
-  const myGuruName = normStr(state.currentUser.name);
-  const mySiswa = allUsers.filter(u => u.role === "siswa" && normStr(u.guru) === myGuruName);
+  const mySiswa = allUsers.filter(u => u.role === "siswa" && u.guru === state.currentUser.name);
   const mySiswaIds = new Set(mySiswa.map(s => s.id));
   const selectedSiswa = document.getElementById("guruFilterAbsenSiswa")?.value || "all";
   const sortBy = document.getElementById("guruAbsenSort")?.value || "date_desc";
   const search = (document.getElementById("guruAbsenSearch")?.value || "").toLowerCase();
 
-  let entries = Object.entries(state.dbCache.attendance || {}).filter(([, a]) => a && mySiswaIds.has(a.siswaId));
+  let entries = Object.entries(state.dbCache.attendance || {}).filter(([, a]) => mySiswaIds.has(a.siswaId));
   if (selectedSiswa !== "all") entries = entries.filter(([, a]) => a.siswaId === selectedSiswa);
   if (search) {
     entries = entries.filter(([, a]) =>
@@ -305,14 +297,13 @@ export function renderGuruAbsensi() {
 
 export function renderGuruJurnalTable() {
   const allUsers = Object.values(state.dbCache.users || {}).filter(Boolean);
-  const myGuruName = normStr(state.currentUser.name);
-  const mySiswa = allUsers.filter(u => u.role === "siswa" && normStr(u.guru) === myGuruName);
+  const mySiswa = allUsers.filter(u => u.role === "siswa" && u.guru === state.currentUser.name);
   const mySiswaIds = new Set(mySiswa.map(s => s.id));
   const selectedSiswa = document.getElementById("guruFilterJurnalSiswa")?.value || "all";
   const sortBy = document.getElementById("guruJurnalSort")?.value || "date_desc";
   const search = (document.getElementById("guruJurnalSearch")?.value || "").toLowerCase();
 
-  let jurnalList = Object.values(state.dbCache.journals || {}).filter(j => j && mySiswaIds.has(j.siswaId));
+  let jurnalList = Object.values(state.dbCache.journals || {}).filter(j => mySiswaIds.has(j.siswaId));
   if (selectedSiswa !== "all") jurnalList = jurnalList.filter(j => j.siswaId === selectedSiswa);
   if (search) {
     jurnalList = jurnalList.filter(j =>
@@ -385,12 +376,11 @@ export async function verifikasiJurnal(jId, status, syncCallback) {
 export async function verifikasiSemuaJurnalGuru(syncCallback) {
   if (!state.currentUser || state.currentUser.role !== "guru") return;
   const allUsers = Object.values(state.dbCache.users || {}).filter(Boolean);
-  const myGuruName = normStr(state.currentUser.name);
-  const mySiswaIds = new Set(allUsers.filter(u => u.role === "siswa" && normStr(u.guru) === myGuruName).map(s => s.id));
+  const mySiswaIds = new Set(allUsers.filter(u => u.role === "siswa" && u.guru === state.currentUser.name).map(s => s.id));
   const selectedSiswa = document.getElementById("guruFilterJurnalSiswa")?.value || "all";
 
   let targetJournals = Object.values(state.dbCache.journals || {}).filter(j =>
-    j && mySiswaIds.has(j.siswaId) && j.statusGuru !== "Disetujui"
+    mySiswaIds.has(j.siswaId) && j.statusGuru !== "Disetujui"
   );
   if (selectedSiswa !== "all") targetJournals = targetJournals.filter(j => j.siswaId === selectedSiswa);
 

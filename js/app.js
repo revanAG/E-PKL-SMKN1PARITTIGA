@@ -53,10 +53,6 @@ import {
   exportRekapPenggunaXLSX
 } from './admin.js';
 
-function normStr(val) {
-  return String(val || "").trim().toLowerCase();
-}
-
 // =========================================================================
 // SMART BANDWIDTH SYNC ENGINE (SCOPED & LIMIT-TO-LAST QUERIES)
 // =========================================================================
@@ -73,9 +69,9 @@ export async function syncAll(forceUsers = false) {
       const [myJournals, myAttendance, myGrade, myReportMeta, presence] = await Promise.all([
         dbGetEqualTo("journals", "siswaId", u.id),
         dbGetEqualTo("attendance", "siswaId", u.id),
-        dbGet(`grades/${u.id}`).catch(() => ({})),
-        dbGet(`reportsMeta/${u.id}`).catch(() => ({})),
-        dbGet("presence").catch(() => ({}))
+        dbGet(`grades/${u.id}`),
+        dbGet(`reportsMeta/${u.id}`),
+        dbGet("presence")
       ]);
       state.dbCache.journals = myJournals;
       state.dbCache.attendance = myAttendance;
@@ -84,41 +80,33 @@ export async function syncAll(forceUsers = false) {
       state.dbCache.presence = presence;
 
     } else if (u.role === "guru") {
-      // Guru mengunduh jurnal, absensi, nilai & meta laporan berdasarkan ID SISWA BIMBINGANNYA!
+      // Guru hanya mengunduh jurnal, absensi, nilai & meta laporan SISWA BIMBINGANNYA SAJA!
       const allUsers = Object.values(users || {}).filter(Boolean);
-      const myGuruName = normStr(u.name);
-      const mySiswaIds = allUsers
-        .filter(s => s.role === "siswa" && normStr(s.guru) === myGuruName)
-        .map(s => s.id);
-
-      const [journalChunks, attendanceChunks, scopedData, presence] = await Promise.all([
-        Promise.all(mySiswaIds.map(sid => dbGetEqualTo("journals", "siswaId", sid))),
-        Promise.all(mySiswaIds.map(sid => dbGetEqualTo("attendance", "siswaId", sid))),
+      const mySiswaIds = allUsers.filter(s => s.role === "siswa" && s.guru === u.name).map(s => s.id);
+      const [myJournals, myAttendance, scopedData, presence] = await Promise.all([
+        dbGetEqualTo("journals", "guru", u.name),
+        dbGetEqualTo("attendance", "guru", u.name),
         fetchScopedGradesAndReports(mySiswaIds),
-        dbGet("presence").catch(() => ({}))
+        dbGet("presence")
       ]);
-      state.dbCache.journals = Object.assign({}, ...journalChunks);
-      state.dbCache.attendance = Object.assign({}, ...attendanceChunks);
+      state.dbCache.journals = myJournals;
+      state.dbCache.attendance = myAttendance;
       state.dbCache.grades = scopedData.grades;
       state.dbCache.reportsMeta = scopedData.reportsMeta;
       state.dbCache.presence = presence;
 
     } else if (u.role === "dudika") {
-      // DUDIKA mengunduh jurnal, absensi, nilai & meta laporan berdasarkan ID SISWA DI INSTANSINYA!
+      // DUDIKA hanya mengunduh jurnal, absensi, nilai & meta laporan SISWA DI INSTANSINYA SAJA!
       const allUsers = Object.values(users || {}).filter(Boolean);
-      const myTempat = normStr(u.tempat);
-      const mySiswaIds = allUsers
-        .filter(s => s.role === "siswa" && normStr(s.tempat) === myTempat)
-        .map(s => s.id);
-
-      const [journalChunks, attendanceChunks, scopedData, presence] = await Promise.all([
-        Promise.all(mySiswaIds.map(sid => dbGetEqualTo("journals", "siswaId", sid))),
-        Promise.all(mySiswaIds.map(sid => dbGetEqualTo("attendance", "siswaId", sid))),
+      const mySiswaIds = allUsers.filter(s => s.role === "siswa" && s.tempat === u.tempat).map(s => s.id);
+      const [myJournals, myAttendance, scopedData, presence] = await Promise.all([
+        dbGetEqualTo("journals", "tempat", u.tempat),
+        dbGetEqualTo("attendance", "tempat", u.tempat),
         fetchScopedGradesAndReports(mySiswaIds),
-        dbGet("presence").catch(() => ({}))
+        dbGet("presence")
       ]);
-      state.dbCache.journals = Object.assign({}, ...journalChunks);
-      state.dbCache.attendance = Object.assign({}, ...attendanceChunks);
+      state.dbCache.journals = myJournals;
+      state.dbCache.attendance = myAttendance;
       state.dbCache.grades = scopedData.grades;
       state.dbCache.reportsMeta = scopedData.reportsMeta;
       state.dbCache.presence = presence;
@@ -126,11 +114,11 @@ export async function syncAll(forceUsers = false) {
     } else if (u.role === "admin") {
       // Admin memuat 200 record terbaru secara default; tombol "Semua Riwayat" memuat keseluruhan bila perlu
       const [journals, attendance, grades, reportsMeta, presence] = await Promise.all([
-        state.isFullDataLoaded ? dbGet("journals").catch(() => ({})) : dbGetLimited("journals", 200),
-        state.isFullDataLoaded ? dbGet("attendance").catch(() => ({})) : dbGetLimited("attendance", 200),
-        dbGet("grades").catch(() => ({})),
-        dbGet("reportsMeta").catch(() => ({})),
-        dbGet("presence").catch(() => ({}))
+        state.isFullDataLoaded ? dbGet("journals") : dbGetLimited("journals", 200),
+        state.isFullDataLoaded ? dbGet("attendance") : dbGetLimited("attendance", 200),
+        dbGet("grades"),
+        dbGet("reportsMeta"),
+        dbGet("presence")
       ]);
       state.dbCache.journals = journals;
       state.dbCache.attendance = attendance;
@@ -354,7 +342,7 @@ export async function activateUserWorkspace(user) {
   else if (user.role === "guru") switchGuruTab("utama");
   else if (user.role === "dudika") switchDudikaTab("utama");
 
-  await syncAll(true);
+  await syncAll(false);
 }
 
 // =========================================================================
