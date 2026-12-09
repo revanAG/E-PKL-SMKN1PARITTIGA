@@ -1,0 +1,27 @@
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: #F4F5F9;
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+.nav-item-active {
+  background-color: #7C3AED;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
+}
+.nav-item-idle {
+  color: #64748B;
+}
+.nav-item-idle:hover {
+  background-color: #F8FAFC;
+  color: #1E293B;
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white !important; overflow: visible !important; height: auto !important; }
+  main { overflow: visible !important; }
+}
